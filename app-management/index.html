@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الشاشة الرئيسية - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* Section Card */
+    .section-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+    .section-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .section-card.disabled {
+      opacity: 0.6;
+      background: #f9fafb;
+    }
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .section-drag-handle {
+      width: 24px;
+      height: 24px;
+      color: #9ca3af;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-drag-handle:active {
+      cursor: grabbing;
+    }
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-icon.green { background: #dcfce7; color: #16a34a; }
+    .section-icon.blue { background: #dbeafe; color: #2563eb; }
+    .section-icon.purple { background: #f3e8ff; color: #9333ea; }
+    .section-icon.orange { background: #ffedd5; color: #ea580c; }
+    .section-icon.pink { background: #fce7f3; color: #db2777; }
+    .section-icon.cyan { background: #cffafe; color: #0891b2; }
+    .section-info {
+      flex: 1;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-order {
+      width: 28px;
+      height: 28px;
+      background: #f3f4f6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: #d1d5db;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-switch.active {
+      background: #22c55e;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-switch.active::after {
+      transform: translateX(22px);
+    }
+
+    /* Action Buttons */
+    .section-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      color: #6b7280;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .section-btn:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .section-btn.primary:hover {
+      background: #dbeafe;
+      color: #2563eb;
+      border-color: #bfdbfe;
+    }
+
+    /* Phone Preview */
+    .phone-preview {
+      width: 320px;
+      height: 640px;
+      border: 8px solid #1F2937;
+      border-radius: 40px;
+      background: #F9FAFB;
+      overflow: hidden;
+      position: sticky;
+      top: 100px;
+    }
+    .phone-screen {
+      height: 100%;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .phone-section {
+      margin-bottom: 16px;
+      transition: opacity 0.3s;
+    }
+    .phone-section.hidden {
+      display: none;
+    }
+    .phone-banner {
+      background: linear-gradient(135deg, #22C55E, #16A34A);
+      padding: 20px;
+      border-radius: 16px;
+      color: white;
+    }
+    .phone-quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .phone-quick-action {
+      background: white;
+      padding: 14px 8px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .phone-carousel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    .phone-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .phone-carousel-item {
+      min-width: 140px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .phone-carousel-img {
+      height: 80px;
+      background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    }
+    .phone-carousel-info {
+      padding: 10px;
+    }
+
+    /* Drawer Styles */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-overlay .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 1001;
+    }
+    .drawer-overlay.open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+    }
+    .drawer-close:hover {
+      background: #f3f4f6;
+    }
+    .drawer-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .drawer-footer {
+      padding: 20px 24px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .drawer-section {
+      margin-bottom: 24px;
+    }
+    .drawer-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Carousel Item in Drawer */
+    .carousel-item-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: white;
+    }
+    .carousel-item-card:hover {
+      background: #f9fafb;
+    }
+    .carousel-item-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+    .carousel-item-info {
+      flex: 1;
+    }
+    .carousel-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .carousel-item-type {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .carousel-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Content Type Selector */
+    .content-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .content-type-option {
+      padding: 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .content-type-option:hover {
+      border-color: #22c55e;
+    }
+    .content-type-option.selected {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .content-type-option svg {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 8px;
+      color: #6b7280;
+    }
+    .content-type-option.selected svg {
+      color: #16a34a;
+    }
+    .content-type-option-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .content-type-option.selected .content-type-option-title {
+      color: #16a34a;
+    }
+
+    /* Empty State */
+    .empty-carousel {
+      text-align: center;
+      padding: 40px 20px;
+      border: 2px dashed #e5e7eb;
+      border-radius: 12px;
+    }
+    .empty-carousel svg {
+      width: 48px;
+      height: 48px;
+      color: #9ca3af;
+      margin: 0 auto 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">الشاشة الرئيسية</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة محتوى وأقسام الصفحة الرئيسية للتطبيق</p>
+          </div>
+          <button class="btn btn-primary" onclick="openDrawer('addCarouselDrawer')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            إضافة قسم جديد
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6" style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
+          <!-- Sections Manager -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-semibold">أقسام الصفحة الرئيسية</h2>
+              <span class="text-sm text-gray-500">اسحب لإعادة الترتيب</span>
+            </div>
+
+            <!-- Section 1: Main Banner -->
+            <div class="section-card" id="section-banner" data-order="1">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon green">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">البانر الرئيسي</div>
+                  <div class="section-desc">صور البانر الترويجية في أعلى الصفحة</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">1</span>
+                  <a href="banners.html" class="section-btn primary" title="إدارة البانرات">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <div class="toggle-switch active" onclick="toggleSection('banner', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Quick Actions -->
+            <div class="section-card" id="section-quick-actions" data-order="2">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon blue">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">الإجراءات السريعة</div>
+                  <div class="section-desc">أزرار الوصول السريع للأقسام الرئيسية</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">2</span>
+                  <a href="quick-actions.html" class="section-btn primary" title="إدارة الإجراءات">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <div class="toggle-switch active" onclick="toggleSection('quick-actions', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Categories -->
+            <div class="section-card" id="section-categories" data-order="3">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon" style="background: #fef3c7; color: #d97706;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">الفئات</div>
+                  <div class="section-desc">أقسام وفئات المتاجر والعروض (مطاعم، تسوق، ترفيه، سفر...)</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">3</span>
+                  <button class="section-btn primary" onclick="openCategoriesSettings()" title="إدارة الفئات">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <div class="toggle-switch active" onclick="toggleSection('categories', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Recommended For You -->
+            <div class="section-card" id="section-recommended" data-order="4">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon purple">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">مقترحات لك</div>
+                  <div class="section-desc">عروض مخصصة بناءً على اهتمامات المستخدم</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">4</span>
+                  <button class="section-btn primary" onclick="openCarouselSettings('recommended')" title="إعدادات القسم">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <div class="toggle-switch active" onclick="toggleSection('recommended', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 5: Best Retailers Carousel -->
+            <div class="section-card" id="section-retailers" data-order="5">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon orange">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">أفضل التجار</div>
+                  <div class="section-desc">كاروسيل التجار المميزين - يمكن عرض تجار أو عروض أو قسائم</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">5</span>
+                  <button class="section-btn primary" onclick="openCarouselSettings('retailers')" title="إعدادات الكاروسيل">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <div class="toggle-switch active" onclick="toggleSection('retailers', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 6: Special Offers Carousel -->
+            <div class="section-card" id="section-offers" data-order="6">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon pink">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">العروض الحصرية</div>
+                  <div class="section-desc">كاروسيل العروض والخصومات المميزة</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">6</span>
+                  <button class="section-btn primary" onclick="openCarouselSettings('offers')" title="إعدادات الكاروسيل">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <div class="toggle-switch active" onclick="toggleSection('offers', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 7: Vouchers Carousel -->
+            <div class="section-card" id="section-vouchers" data-order="7">
+              <div class="section-card-header">
+                <div class="section-drag-handle" title="اسحب لإعادة الترتيب">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+                </div>
+                <div class="section-icon cyan">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                </div>
+                <div class="section-info">
+                  <div class="section-title">القسائم الشرائية</div>
+                  <div class="section-desc">كاروسيل القسائم والكوبونات المتاحة</div>
+                </div>
+                <div class="section-actions">
+                  <span class="section-order latin-nums">7</span>
+                  <button class="section-btn primary" onclick="openCarouselSettings('vouchers')" title="إعدادات الكاروسيل">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <div class="toggle-switch" onclick="toggleSection('vouchers', this)" title="إظهار/إخفاء"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone Preview -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-semibold">معاينة التطبيق</h2>
+            </div>
+            <div class="phone-preview">
+              <div class="phone-screen">
+                <!-- Balance Card -->
+                <div class="phone-section" style="background: #22C55E; padding: 16px; border-radius: 16px; color: white; margin-bottom: 16px;">
+                  <div style="font-size: 12px; opacity: 0.8;">رصيد النقاط</div>
+                  <div style="font-size: 28px; font-weight: bold;" class="latin-nums">2,500</div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="phone-section" id="preview-quick-actions">
+                  <div class="phone-quick-actions">
+                    <div class="phone-quick-action">
+                      <div style="font-size: 20px;">🍔</div>
+                      <div style="font-size: 10px; color: #6B7280; margin-top: 4px;">مطاعم</div>
+                    </div>
+                    <div class="phone-quick-action">
+                      <div style="font-size: 20px;">🛒</div>
+                      <div style="font-size: 10px; color: #6B7280; margin-top: 4px;">تسوق</div>
+                    </div>
+                    <div class="phone-quick-action">
+                      <div style="font-size: 20px;">🎮</div>
+                      <div style="font-size: 10px; color: #6B7280; margin-top: 4px;">ترفيه</div>
+                    </div>
+                    <div class="phone-quick-action">
+                      <div style="font-size: 20px;">✈️</div>
+                      <div style="font-size: 10px; color: #6B7280; margin-top: 4px;">سفر</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="phone-section" id="preview-categories">
+                  <div class="phone-carousel-title">الفئات</div>
+                  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 0;">
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #dcfce7; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">🍔</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">مطاعم</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #dbeafe; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">🛒</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">تسوق</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #f3e8ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">🎮</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">ترفيه</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #fef3c7; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">✈️</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">سفر</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #fce7f3; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">💄</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">جمال</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #cffafe; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">🏥</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">صحة</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #fee2e2; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">🏠</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">منزل</div>
+                    </div>
+                    <div style="text-align: center;">
+                      <div style="width: 40px; height: 40px; background: #e0e7ff; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 18px;">📚</div>
+                      <div style="font-size: 9px; color: #374151; margin-top: 4px;">تعليم</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Recommended -->
+                <div class="phone-section" id="preview-recommended">
+                  <div class="phone-carousel-title">مقترحات لك 💡</div>
+                  <div class="phone-carousel">
+                    <div class="phone-carousel-item">
+                      <div class="phone-carousel-img" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);"></div>
+                      <div class="phone-carousel-info">
+                        <div style="font-size: 11px; font-weight: 600;">خصم 30%</div>
+                        <div style="font-size: 9px; color: #6B7280;">ستاربكس</div>
+                      </div>
+                    </div>
+                    <div class="phone-carousel-item">
+                      <div class="phone-carousel-img" style="background: linear-gradient(135deg, #EC4899, #BE185D);"></div>
+                      <div class="phone-carousel-info">
+                        <div style="font-size: 11px; font-weight: 600;">خصم 20%</div>
+                        <div style="font-size: 9px; color: #6B7280;">نمشي</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Retailers -->
+                <div class="phone-section" id="preview-retailers">
+                  <div class="phone-carousel-title">أفضل التجار ⭐</div>
+                  <div class="phone-carousel">
+                    <div class="phone-carousel-item">
+                      <div class="phone-carousel-img" style="background: linear-gradient(135deg, #22C55E, #16A34A);"></div>
+                      <div class="phone-carousel-info">
+                        <div style="font-size: 11px; font-weight: 600;">ماكدونالدز</div>
+                        <div style="font-size: 9px; color: #6B7280;">مطاعم</div>
+                      </div>
+                    </div>
+                    <div class="phone-carousel-item">
+                      <div class="phone-carousel-img" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);"></div>
+                      <div class="phone-carousel-info">
+                        <div style="font-size: 11px; font-weight: 600;">جرير</div>
+                        <div style="font-size: 9px; color: #6B7280;">تسوق</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Offers -->
+                <div class="phone-section" id="preview-offers">
+                  <div class="phone-carousel-title">العروض الحصرية 🔥</div>
+                  <div class="phone-carousel">
+                    <div class="phone-carousel-item">
+                      <div class="phone-carousel-img" style="background: linear-gradient(135deg, #F59E0B, #D97706);"></div>
+                      <div class="phone-carousel-info">
+                        <div style="font-size: 11px; font-weight: 600;">خصم 50%</div>
+                        <div style="font-size: 9px; color: #6B7280;">باث آند بودي</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Carousel Settings Drawer -->
+  <div class="drawer-overlay" id="carouselSettingsDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="carouselDrawerTitle">إعدادات الكاروسيل</h2>
+        <button class="drawer-close" onclick="closeDrawer('carouselSettingsDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <!-- Section Title -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            عنوان القسم
+          </div>
+          <div class="form-group">
+            <input type="text" class="form-input" id="carouselTitle" placeholder="مثال: أفضل التجار">
+          </div>
+          <div class="form-group">
+            <label class="form-label">أيقونة العنوان (اختياري)</label>
+            <input type="text" class="form-input" id="carouselEmoji" placeholder="مثال: ⭐ أو 🔥">
+          </div>
+        </div>
+
+        <!-- Content Type -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            نوع المحتوى
+          </div>
+          <div class="content-type-grid">
+            <div class="content-type-option selected" onclick="selectContentType('retailers', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg>
+              <div class="content-type-option-title">تجار</div>
+            </div>
+            <div class="content-type-option" onclick="selectContentType('offers', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+              <div class="content-type-option-title">عروض</div>
+            </div>
+            <div class="content-type-option" onclick="selectContentType('vouchers', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+              <div class="content-type-option-title">قسائم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Selection -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+            عناصر الكاروسيل
+          </div>
+          
+          <div id="carouselItems">
+            <!-- Sample Items -->
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div class="carousel-item-img"></div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">ماكدونالدز</div>
+                <div class="carousel-item-type">مطاعم - خصم 25%</div>
+              </div>
+              <div class="carousel-item-actions">
+                <button class="section-btn" onclick="removeCarouselItem(this)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div class="carousel-item-img" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);"></div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">جرير</div>
+                <div class="carousel-item-type">تسوق - خصم 15%</div>
+              </div>
+              <div class="carousel-item-actions">
+                <button class="section-btn" onclick="removeCarouselItem(this)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-outline w-full mt-4" onclick="addCarouselItem()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            إضافة عنصر
+          </button>
+        </div>
+
+        <!-- Display Settings -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            إعدادات العرض
+          </div>
+          <div class="form-group">
+            <label class="form-label">عدد العناصر المعروضة</label>
+            <input type="number" class="form-input latin-nums" id="itemsToShow" value="5" min="1" max="20">
+          </div>
+          <div class="form-group">
+            <label class="form-label">التمرير التلقائي</label>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f9fafb; border-radius: 10px;">
+              <span>تفعيل التمرير التلقائي</span>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDrawer('carouselSettingsDrawer')">إلغاء</button>
+        <button type="button" class="btn btn-primary" onclick="saveCarouselSettings()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          حفظ الإعدادات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Carousel Drawer -->
+  <div class="drawer-overlay" id="addCarouselDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">إضافة قسم جديد</h2>
+        <button class="drawer-close" onclick="closeDrawer('addCarouselDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-section">
+          <div class="drawer-section-title">نوع القسم</div>
+          <div class="content-type-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="content-type-option selected" onclick="selectNewSectionType('carousel', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              <div class="content-type-option-title">كاروسيل</div>
+            </div>
+            <div class="content-type-option" onclick="selectNewSectionType('banner', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <div class="content-type-option-title">بانر</div>
+            </div>
+            <div class="content-type-option" onclick="selectNewSectionType('categories', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <div class="content-type-option-title">فئات</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">معلومات القسم</div>
+          <div class="form-group">
+            <label class="form-label">اسم القسم <span class="text-red-500">*</span></label>
+            <input type="text" class="form-input" id="newSectionName" placeholder="مثال: العروض المميزة">
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف</label>
+            <textarea class="form-textarea" id="newSectionDesc" rows="2" placeholder="وصف مختصر للقسم"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDrawer('addCarouselDrawer')">إلغاء</button>
+        <button type="button" class="btn btn-primary" onclick="addNewSection()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          إضافة القسم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories Settings Drawer -->
+  <div class="drawer-overlay" id="categoriesSettingsDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">إعدادات الفئات</h2>
+        <button class="drawer-close" onclick="closeDrawer('categoriesSettingsDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <!-- Section Title -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            عنوان القسم
+          </div>
+          <div class="form-group">
+            <input type="text" class="form-input" id="categoriesTitle" value="الفئات" placeholder="مثال: الفئات">
+          </div>
+        </div>
+
+        <!-- Display Style -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            طريقة العرض
+          </div>
+          <div class="content-type-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="content-type-option selected" onclick="selectCategoryStyle('grid', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <div class="content-type-option-title">شبكة</div>
+            </div>
+            <div class="content-type-option" onclick="selectCategoryStyle('scroll', this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="6" height="14" x="2" y="5" rx="1"/><rect width="6" height="14" x="9" y="5" rx="1"/><rect width="6" height="14" x="16" y="5" rx="1"/></svg>
+              <div class="content-type-option-title">تمرير أفقي</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categories List -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+            الفئات المعروضة
+          </div>
+          
+          <div id="categoriesList">
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #dcfce7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">🍔</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">مطاعم</div>
+                <div class="carousel-item-type">Restaurants</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch active" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #dbeafe; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">🛒</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">تسوق</div>
+                <div class="carousel-item-type">Shopping</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch active" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #f3e8ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">🎮</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">ترفيه</div>
+                <div class="carousel-item-type">Entertainment</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch active" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #fef3c7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">✈️</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">سفر</div>
+                <div class="carousel-item-type">Travel</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch active" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #fce7f3; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">💄</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">جمال وعناية</div>
+                <div class="carousel-item-type">Beauty</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch active" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+            <div class="carousel-item-card">
+              <div class="section-drag-handle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+              </div>
+              <div style="width: 48px; height: 48px; background: #cffafe; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px;">🏥</div>
+              <div class="carousel-item-info">
+                <div class="carousel-item-title">صحة</div>
+                <div class="carousel-item-type">Health</div>
+              </div>
+              <div class="carousel-item-actions">
+                <div class="toggle-switch" style="width: 40px; height: 22px;" onclick="this.classList.toggle('active')"></div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-outline w-full mt-4" onclick="addNewCategory()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            إضافة فئة جديدة
+          </button>
+        </div>
+
+        <!-- Display Settings -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            إعدادات العرض
+          </div>
+          <div class="form-group">
+            <label class="form-label">عدد الأعمدة</label>
+            <select class="form-select" id="categoriesColumns">
+              <option value="3">3 أعمدة</option>
+              <option value="4" selected>4 أعمدة</option>
+              <option value="5">5 أعمدة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">إظهار اسم الفئة</label>
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f9fafb; border-radius: 10px;">
+              <span>عرض النص تحت الأيقونة</span>
+              <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDrawer('categoriesSettingsDrawer')">إلغاء</button>
+        <button type="button" class="btn btn-primary" onclick="saveCategoriesSettings()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          حفظ الإعدادات
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Toggle Section Visibility
+    function toggleSection(sectionId, toggle) {
+      toggle.classList.toggle('active');
+      const isActive = toggle.classList.contains('active');
+      const card = document.getElementById('section-' + sectionId);
+      const preview = document.getElementById('preview-' + sectionId);
+      
+      if (isActive) {
+        card.classList.remove('disabled');
+        if (preview) preview.classList.remove('hidden');
+        showToast('تم تفعيل القسم', 'success');
+      } else {
+        card.classList.add('disabled');
+        if (preview) preview.classList.add('hidden');
+        showToast('تم إخفاء القسم', 'info');
+      }
+    }
+
+    // Open Categories Settings
+    function openCategoriesSettings() {
+      openDrawer('categoriesSettingsDrawer');
+    }
+
+    // Open Carousel Settings
+    function openCarouselSettings(type) {
+      const titles = {
+        'recommended': 'مقترحات لك',
+        'retailers': 'أفضل التجار',
+        'offers': 'العروض الحصرية',
+        'vouchers': 'القسائم الشرائية'
+      };
+      
+      document.getElementById('carouselDrawerTitle').textContent = 'إعدادات: ' + titles[type];
+      document.getElementById('carouselTitle').value = titles[type];
+      openDrawer('carouselSettingsDrawer');
+    }
+
+    // Select Content Type
+    function selectContentType(type, element) {
+      document.querySelectorAll('.content-type-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    // Add Carousel Item
+    function addCarouselItem() {
+      showToast('اختر العنصر من القائمة', 'info');
+    }
+
+    // Remove Carousel Item
+    function removeCarouselItem(btn) {
+      btn.closest('.carousel-item-card').remove();
+      showToast('تم حذف العنصر', 'success');
+    }
+
+    // Save Carousel Settings
+    function saveCarouselSettings() {
+      showToast('تم حفظ الإعدادات بنجاح', 'success');
+      closeDrawer('carouselSettingsDrawer');
+    }
+
+    // Add New Section
+    // Track selected section type
+    let selectedNewSectionType = 'carousel';
+
+    function addNewSection() {
+      const name = document.getElementById('newSectionName').value.trim();
+      if (!name) {
+        showToast('يرجى إدخال اسم القسم', 'error');
+        return;
+      }
+      
+      const typeNames = {
+        'carousel': 'كاروسيل',
+        'banner': 'بانر',
+        'categories': 'فئات'
+      };
+      
+      const typeIcons = {
+        'carousel': '📋',
+        'banner': '🖼️',
+        'categories': '📂'
+      };
+      
+      showToast(`تم إضافة قسم ${typeNames[selectedNewSectionType]}: ${name}`, 'success');
+      closeDrawer('addCarouselDrawer');
+      
+      // Reset form
+      document.getElementById('newSectionName').value = '';
+      document.getElementById('newSectionDesc').value = '';
+      selectedNewSectionType = 'carousel';
+    }
+
+    function selectNewSectionType(type, element) {
+      selectedNewSectionType = type;
+      document.querySelectorAll('#addCarouselDrawer .content-type-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    // Categories Settings Functions
+    function selectCategoryStyle(style, element) {
+      document.querySelectorAll('#categoriesSettingsDrawer .content-type-option').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+    }
+
+    function addNewCategory() {
+      const name = prompt('أدخل اسم الفئة:');
+      if (name) {
+        showToast('تم إضافة الفئة: ' + name, 'success');
+      }
+    }
+
+    function saveCategoriesSettings() {
+      showToast('تم حفظ إعدادات الفئات بنجاح', 'success');
+      closeDrawer('categoriesSettingsDrawer');
+    }
+
+    // Drawer Functions
+    function openDrawer(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close on overlay click
+    document.querySelectorAll('.drawer-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // ESC key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.drawer-overlay.open').forEach(d => d.classList.remove('open'));
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Toast
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      let icon = type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' :
+                 type === 'error' ? '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>' :
+                 '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      toast.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg><span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+  </script>
+
+  <style>
+    .toast-error { background: #fef2f2 !important; border-color: #fecaca !important; color: #dc2626 !important; }
+    .toast-error svg { color: #dc2626 !important; }
+  </style>
+</body>
+</html>

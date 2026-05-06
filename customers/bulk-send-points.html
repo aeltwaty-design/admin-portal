@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إرسال نقاط جماعي - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Custom radio buttons ── */
+    input[type="radio"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #CCD2E0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      flex-shrink: 0;
+    }
+    input[type="radio"]:checked {
+      background: #00CE8B;
+      border-color: #00CE8B;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8L6.5 11L12.5 5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+    .figma-btn-danger {
+      background: #dc2626;
+      color: white;
+      border: none;
+    }
+    .figma-btn-danger:hover {
+      background: #b91c1c;
+    }
+    .figma-btn-warning {
+      background: #d97706;
+      color: white;
+      border: none;
+    }
+    .figma-btn-warning:hover {
+      background: #b45309;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    .page-header {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .page-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .page-header-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e6faf7 0%, #b3f0db 100%);
+    }
+    .page-header-icon svg {
+      color: #00b87a;
+    }
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+      margin-bottom: 4px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+    }
+    .form-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .form-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .form-card-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .form-card-body {
+      padding: 24px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-card-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+      margin-bottom: 4px;
+    }
+    .stat-card-label {
+      font-size: 13px;
+      color: var(--figma-text-secondary);
+    }
+    .stat-card.highlight {
+      background: linear-gradient(135deg, #e6faf7 0%, #b3f0db 100%);
+      border-color: #7fe5b8;
+    }
+    .stat-card.highlight .stat-card-value {
+      color: #00b87a;
+    }
+    .sidebar-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .sidebar-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      font-weight: 600;
+      color: #111827;
+    }
+    .sidebar-card-body {
+      padding: 20px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-row .label {
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .summary-row .value {
+      font-weight: 600;
+      color: #111827;
+    }
+    .summary-row.total {
+      background: #e6faf7;
+      margin: 0 -20px -20px;
+      padding: 16px 20px;
+      border-radius: 0 0 16px 16px;
+    }
+    .summary-row.total .value {
+      font-size: 20px;
+      color: #00b87a;
+    }
+    .employee-select-type {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .select-type-card {
+      padding: 16px;
+      border: 2px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .select-type-card:hover {
+      border-color: #d1d5db;
+      background: #f9fafb;
+    }
+    .select-type-card.active {
+      border-color: #00ce8b;
+      background: #e6faf7;
+    }
+    .select-type-card .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      background: #f3f4f6;
+    }
+    .select-type-card.active .icon {
+      background: #e6faf7;
+      color: #00b87a;
+    }
+    .select-type-card .title {
+      font-weight: 600;
+      color: #111827;
+      font-size: 14px;
+    }
+    .select-type-card .desc {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .reason-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .reason-chip {
+      padding: 8px 16px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .reason-chip:hover {
+      background: #f3f4f6;
+    }
+    .reason-chip.active {
+      background: #00ce8b;
+      border-color: #00ce8b;
+      color: white;
+    }
+    .preview-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .preview-title {
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-table {
+      background: #f9fafb;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .preview-table-header {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 16px;
+      padding: 12px 16px;
+      background: #f3f4f6;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    .preview-table-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      font-size: 14px;
+    }
+    .preview-table-row:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="companies.html" class="text-gray-500 hover:text-gray-700">الشركات العميلة</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <a href="company-details.html?id=1" class="text-gray-500 hover:text-gray-700">شركة المياه الوطنية</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900">إرسال نقاط جماعي</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-top">
+            <div class="page-header-info">
+              <div class="page-header-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                </svg>
+              </div>
+              <div>
+                <h1>إرسال نقاط جماعي</h1>
+                <p>إرسال نقاط لمجموعة من الموظفين دفعة واحدة</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="badge" style="background: #e6faf7; color: #00b87a;">شركة المياه الوطنية</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-value latin-nums">1,250</div>
+            <div class="stat-card-label">إجمالي الموظفين</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value latin-nums">50,000</div>
+            <div class="stat-card-label">رصيد النقاط المتاح</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-card-value latin-nums" id="totalPointsToSend">0</div>
+            <div class="stat-card-label">النقاط المطلوب إرسالها</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <!-- Main Form -->
+          <div>
+            <div class="form-card">
+              <div class="form-card-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <h3>اختيار الموظفين</h3>
+              </div>
+              <div class="form-card-body">
+                <div class="employee-select-type">
+                  <div class="select-type-card active" onclick="selectType(this, 'all')">
+                    <div class="icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div class="title">جميع الموظفين</div>
+                    <div class="desc latin-nums">1,250 موظف</div>
+                  </div>
+                  <div class="select-type-card" onclick="selectType(this, 'department')">
+                    <div class="icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    </div>
+                    <div class="title">قسم محدد</div>
+                    <div class="desc latin-nums">12 قسم</div>
+                  </div>
+                  <div class="select-type-card" onclick="selectType(this, 'active')">
+                    <div class="icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div class="title">النشطين فقط</div>
+                    <div class="desc latin-nums">1,180 موظف</div>
+                  </div>
+                  <div class="select-type-card" onclick="selectType(this, 'custom')">
+                    <div class="icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    </div>
+                    <div class="title">رفع قائمة</div>
+                    <div class="desc">ملف Excel/CSV</div>
+                  </div>
+                </div>
+
+                <div class="form-group" id="departmentSelect" style="display: none;">
+                  <label class="form-label">اختر القسم</label>
+                  <select class="form-select" onchange="updateEmployeeCount()">
+                    <option value="">اختر القسم</option>
+                    <option value="85">تقنية المعلومات (85 موظف)</option>
+                    <option value="120">المالية (120 موظف)</option>
+                    <option value="200">الموارد البشرية (200 موظف)</option>
+                    <option value="450">العمليات (450 موظف)</option>
+                    <option value="395">خدمة العملاء (395 موظف)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card" style="margin-top: 20px;">
+              <div class="form-card-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                </svg>
+                <h3>تفاصيل الإرسال</h3>
+              </div>
+              <div class="form-card-body">
+                <div class="form-group">
+                  <label class="form-label">عدد النقاط لكل موظف <span class="text-red-500">*</span></label>
+                  <input type="number" class="form-input latin-nums" placeholder="100" id="pointsPerEmployee" oninput="calculateTotal()" style="font-size: 18px;">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">سبب الإرسال</label>
+                  <div class="reason-chips">
+                    <span class="reason-chip active" onclick="selectReason(this)">مكافأة شهرية</span>
+                    <span class="reason-chip" onclick="selectReason(this)">عيد الفطر</span>
+                    <span class="reason-chip" onclick="selectReason(this)">عيد الأضحى</span>
+                    <span class="reason-chip" onclick="selectReason(this)">اليوم الوطني</span>
+                    <span class="reason-chip" onclick="selectReason(this)">تحفيز</span>
+                    <span class="reason-chip" onclick="selectReason(this)">أخرى</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">رسالة للموظفين (اختياري)</label>
+                  <textarea class="form-textarea" rows="3" placeholder="تهانينا! تم إضافة نقاط إلى رصيدك كمكافأة شهرية..."></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">تاريخ الإرسال</label>
+                  <div class="flex gap-3">
+                    <label class="flex items-center gap-2">
+                      <input type="radio" name="sendDate" value="now" checked>
+                      <span>إرسال فوري</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                      <input type="radio" name="sendDate" value="scheduled">
+                      <span>جدولة</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+              <div class="preview-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                معاينة (عينة من الموظفين)
+              </div>
+              <div class="preview-table">
+                <div class="preview-table-header">
+                  <span>الموظف</span>
+                  <span>الرصيد الحالي</span>
+                  <span>بعد الإضافة</span>
+                </div>
+                <div class="preview-table-row">
+                  <span>أحمد محمد الشهري</span>
+                  <span class="latin-nums">2,500</span>
+                  <span class="latin-nums text-green-600 font-semibold" id="preview1">2,500</span>
+                </div>
+                <div class="preview-table-row">
+                  <span>سارة خالد العمري</span>
+                  <span class="latin-nums">1,800</span>
+                  <span class="latin-nums text-green-600 font-semibold" id="preview2">1,800</span>
+                </div>
+                <div class="preview-table-row">
+                  <span>محمد عبدالله القحطاني</span>
+                  <span class="latin-nums">3,200</span>
+                  <span class="latin-nums text-green-600 font-semibold" id="preview3">3,200</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar - Summary -->
+          <div>
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-inline-end: 8px;">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                ملخص العملية
+              </div>
+              <div class="sidebar-card-body">
+                <div class="summary-row">
+                  <span class="label">الشركة</span>
+                  <span class="value">شركة المياه الوطنية</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">عدد الموظفين</span>
+                  <span class="value latin-nums" id="summaryEmployees">1,250</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">نقاط لكل موظف</span>
+                  <span class="value latin-nums" id="summaryPoints">0</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">السبب</span>
+                  <span class="value" id="summaryReason">مكافأة شهرية</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">الرصيد المتاح</span>
+                  <span class="value latin-nums">50,000</span>
+                </div>
+                <div class="summary-row total">
+                  <span class="label">إجمالي النقاط</span>
+                  <span class="value latin-nums" id="summaryTotal">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">إشعارات</div>
+              <div class="sidebar-card-body">
+                <label class="flex items-center gap-3 cursor-pointer mb-3">
+                  <input type="checkbox" checked>
+                  <span class="text-sm">إرسال إشعار Push</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer mb-3">
+                  <input type="checkbox" checked>
+                  <span class="text-sm">إرسال بريد إلكتروني</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox">
+                  <span class="text-sm">إرسال SMS</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-3 mt-4">
+              <button class="figma-btn figma-btn-primary w-full" onclick="sendPoints()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                إرسال النقاط
+              </button>
+              <a href="company-details.html?id=1" class="figma-btn figma-btn-outline w-full">إلغاء</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    let selectedEmployees = 1250;
+    
+    function selectType(el, type) {
+      document.querySelectorAll('.select-type-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      
+      document.getElementById('departmentSelect').style.display = type === 'department' ? 'block' : 'none';
+      
+      if (type === 'all') selectedEmployees = 1250;
+      if (type === 'active') selectedEmployees = 1180;
+      
+      document.getElementById('summaryEmployees').textContent = selectedEmployees.toLocaleString();
+      calculateTotal();
+    }
+    
+    function updateEmployeeCount() {
+      const select = document.querySelector('#departmentSelect select');
+      selectedEmployees = parseInt(select.value) || 0;
+      document.getElementById('summaryEmployees').textContent = selectedEmployees.toLocaleString();
+      calculateTotal();
+    }
+    
+    function selectReason(el) {
+      document.querySelectorAll('.reason-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('summaryReason').textContent = el.textContent;
+    }
+    
+    function calculateTotal() {
+      const points = parseInt(document.getElementById('pointsPerEmployee').value) || 0;
+      const total = points * selectedEmployees;
+      
+      document.getElementById('totalPointsToSend').textContent = total.toLocaleString();
+      document.getElementById('summaryPoints').textContent = points.toLocaleString();
+      document.getElementById('summaryTotal').textContent = total.toLocaleString();
+      
+      // Update preview
+      document.getElementById('preview1').textContent = (2500 + points).toLocaleString();
+      document.getElementById('preview2').textContent = (1800 + points).toLocaleString();
+      document.getElementById('preview3').textContent = (3200 + points).toLocaleString();
+    }
+    
+    function sendPoints() {
+      const points = document.getElementById('pointsPerEmployee').value;
+      if (!points || points <= 0) {
+        showToast('يرجى إدخال عدد النقاط', 'error');
+        return;
+      }
+      showToast(`تم إرسال ${(points * selectedEmployees).toLocaleString()} نقطة لـ ${selectedEmployees.toLocaleString()} موظف بنجاح`, 'success');
+      setTimeout(() => window.location.href = 'company-details.html?id=1', 2000);
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#00ce8b';
+      if (type === 'error') toast.style.background = '#ef4444';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
+

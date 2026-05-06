@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إرسال دعوات - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-purple {
+      background: #a855f7;
+      color: white;
+    }
+    .figma-btn-purple:hover {
+      background: #9333ea;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Figma Page Header ── */
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    .page-header {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .page-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .page-header-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+    }
+    .page-header-icon svg { color: #7c3aed; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: var(--figma-text-primary); margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: var(--figma-text-secondary); }
+
+    /* Two Column Layout */
+    .two-col-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Section Titles */
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-gray-900);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title svg { color: #7c3aed; }
+
+    /* Method Toggle */
+    .method-toggle {
+      display: flex;
+      background: var(--color-gray-100);
+      border-radius: var(--radius-lg);
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+    .method-toggle-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--color-gray-500);
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .method-toggle-btn:hover { color: var(--color-gray-900); }
+    .method-toggle-btn.active {
+      background: white;
+      color: #7c3aed;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Tags Input */
+    .tags-input-wrapper {
+      border: 1px solid var(--color-gray-300);
+      border-radius: var(--radius-xl);
+      padding: 8px 12px;
+      min-height: 48px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      cursor: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: white;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .tags-input-wrapper:focus-within {
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .tags-input-wrapper .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      background: #f3e8ff;
+      color: #7c3aed;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      animation: tagIn 0.15s ease;
+    }
+    @keyframes tagIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .tags-input-wrapper .tag .tag-remove {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #7c3aed;
+      padding: 0;
+      transition: all 0.15s;
+    }
+    .tags-input-wrapper .tag .tag-remove:hover {
+      background: #e9d5ff;
+      color: #5b21b6;
+    }
+    .tags-input-wrapper input {
+      flex: 1;
+      min-width: 160px;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      background: transparent;
+      color: var(--color-gray-900);
+    }
+    .tags-input-wrapper input::placeholder { color: var(--color-gray-400); }
+    .tags-count {
+      font-size: 12px;
+      color: var(--color-gray-500);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tags-count .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      background: #f3e8ff;
+      color: #7c3aed;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Settings Section */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--color-gray-50);
+      border-radius: var(--radius-xl);
+      margin-bottom: 10px;
+    }
+    .setting-row-info { flex: 1; }
+    .setting-row-title { font-weight: 500; color: var(--color-gray-900); font-size: 14px; }
+    .setting-row-desc { font-size: 13px; color: var(--color-gray-500); margin-top: 2px; }
+    .points-input-row {
+      display: none;
+      padding: 0 16px 14px;
+      margin-top: -10px;
+      background: var(--color-gray-50);
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      margin-bottom: 10px;
+    }
+    .points-input-row.show { display: block; }
+
+    /* Form Footer */
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-gray-200);
+    }
+    .form-footer.spread { justify-content: space-between; }
+
+    /* Notification Cards */
+    .notification-panel { display: flex; flex-direction: column; gap: 16px; }
+    .notification-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .notification-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--color-gray-50);
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .notification-card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .notification-card-icon {
+      width: 36px;
+      height: 36px;
+      background: #f3e8ff;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7c3aed;
+    }
+    .notification-card-title { font-weight: 600; font-size: 14px; color: var(--color-gray-900); }
+    .notification-card-subtitle { font-size: 12px; color: var(--color-gray-500); }
+    .notification-card-body { padding: 20px; background: var(--color-gray-50); }
+    .notification-off-msg {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--color-gray-400);
+      font-size: 14px;
+    }
+
+    /* Language Toggle */
+    .lang-toggle {
+      display: flex;
+      background: var(--color-gray-100);
+      border-radius: var(--radius-lg);
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-toggle-btn {
+      padding: 6px 16px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--color-gray-500);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .lang-toggle-btn:hover { color: var(--color-gray-900); }
+    .lang-toggle-btn.active {
+      background: white;
+      color: #7c3aed;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Rich Text Editor */
+    .rte-wrapper {
+      border: 1px solid var(--color-gray-300);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: border-color 0.2s;
+      background: white;
+    }
+    .rte-wrapper:focus-within {
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .rte-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      background: var(--color-gray-50);
+      border-bottom: 1px solid var(--color-gray-200);
+      flex-wrap: wrap;
+    }
+    .rte-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--color-gray-600);
+      transition: all 0.15s;
+    }
+    .rte-btn:hover { background: var(--color-gray-200); color: var(--color-gray-900); }
+    .rte-btn.active { background: #f3e8ff; color: #7c3aed; }
+    .rte-separator { width: 1px; height: 20px; background: var(--color-gray-200); margin: 0 4px; }
+    .rte-body {
+      min-height: 120px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1.6;
+      color: var(--color-gray-900);
+      outline: none;
+    }
+    .rte-body:empty::before {
+      content: attr(data-placeholder);
+      color: var(--color-gray-400);
+      pointer-events: none;
+    }
+    .rte-body a { color: #7c3aed; text-decoration: underline; }
+    .custom-msg-area {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--color-gray-300);
+      border-radius: var(--radius-xl);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+      background: white;
+      box-sizing: border-box;
+    }
+    .custom-msg-area:focus {
+      outline: none;
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+
+    /* Email Preview */
+    .email-preview-content {
+      background: white;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      text-align: center;
+    }
+    .email-preview-logo { height: 40px; margin-bottom: 20px; }
+    .email-preview-heading { font-size: 20px; font-weight: 600; color: var(--color-gray-900); margin-bottom: 12px; }
+    .email-preview-text { font-size: 15px; color: var(--color-gray-600); line-height: 1.6; margin-bottom: 20px; }
+    .email-preview-btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #a855f7;
+      color: white;
+      border-radius: var(--radius-xl);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* SMS Preview Phone Mockup */
+    .sms-preview-wrapper { display: flex; justify-content: center; padding: 8px 0; }
+    .sms-phone-frame {
+      width: 300px;
+      background: var(--color-gray-100);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08), inset 0 0 0 2px var(--color-gray-200);
+    }
+    .sms-phone-screen {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sms-phone-header {
+      background: var(--color-gray-50);
+      border-bottom: 1px solid var(--color-gray-200);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sms-phone-avatar {
+      width: 32px;
+      height: 32px;
+      background: #f3e8ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7c3aed;
+      flex-shrink: 0;
+    }
+    .sms-phone-sender { font-size: 13px; font-weight: 600; color: var(--color-gray-900); }
+    .sms-phone-number { font-size: 11px; color: var(--color-gray-400); }
+    .sms-chat-area { flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .sms-bubble {
+      background: var(--color-gray-100);
+      border-radius: 16px 16px 4px 16px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--color-gray-900);
+      max-width: 92%;
+      word-wrap: break-word;
+      direction: rtl;
+    }
+    .sms-bubble-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #7c3aed;
+      font-weight: 500;
+      text-decoration: underline;
+      font-size: 13px;
+    }
+    .sms-bubble-time { font-size: 10px; color: var(--color-gray-400); margin-top: 4px; }
+
+    /* Review Section */
+    .review-section { display: none; }
+    .review-header { text-align: center; margin-bottom: 32px; }
+    .review-header h2 { font-size: 24px; font-weight: 700; color: var(--color-gray-900); margin-bottom: 6px; }
+    .review-header p { font-size: 14px; color: var(--color-gray-500); }
+    .review-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .review-stat-card {
+      border: 1px solid var(--color-gray-200);
+      border-radius: var(--radius-2xl);
+      padding: 20px;
+      text-align: center;
+    }
+    .review-stat-value { font-size: 28px; font-weight: 700; color: var(--color-gray-900); line-height: 1; margin-bottom: 6px; }
+    .review-stat-label { font-size: 13px; color: var(--color-gray-500); font-weight: 500; }
+    .review-stat-card.valid { border-color: #b3f0db; background: #e6faf7; }
+    .review-stat-card.valid .review-stat-value { color: #00b87a; }
+    .review-stat-card.invalid { border-color: #fecaca; background: #fef2f2; }
+    .review-stat-card.invalid .review-stat-value { color: #dc2626; }
+    .review-stat-card.existing { border-color: #c7d2fe; background: #eef2ff; }
+    .review-stat-card.existing .review-stat-value { color: #4f46e5; }
+    .review-stat-card.duplicate { border-color: #fed7aa; background: #fff7ed; }
+    .review-stat-card.duplicate .review-stat-value { color: #ea580c; }
+
+    /* Review Details */
+    .review-details {
+      border: 1px solid var(--color-gray-200);
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .review-details-title {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+    .review-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .review-detail-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-gray-100);
+      border-left: 1px solid var(--color-gray-100);
+    }
+    .review-detail-item:nth-child(2n) { border-left: none; }
+    .review-detail-item:nth-last-child(-n+2) { border-bottom: none; }
+    .review-detail-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .review-detail-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-gray-900);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .review-on { color: #00b87a; }
+    .review-off { color: var(--color-gray-400); }
+
+    /* Review Table */
+    .review-table-wrapper {
+      border: 1px solid var(--color-gray-200);
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .review-table-title {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+    .review-table { width: 100%; border-collapse: collapse; }
+    .review-table th {
+      padding: 12px 20px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-gray-500);
+      background: var(--color-gray-50);
+      border-bottom: 1px solid var(--color-gray-200);
+    }
+    .review-table td {
+      padding: 12px 20px;
+      font-size: 14px;
+      color: var(--color-gray-900);
+      border-bottom: 1px solid var(--color-gray-100);
+    }
+    .review-table tr:last-child td { border-bottom: none; }
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .review-badge.valid { background: #e6faf7; color: #00b87a; }
+    .review-badge.invalid { background: #fef2f2; color: #dc2626; }
+    .review-badge.existing { background: #eef2ff; color: #4f46e5; }
+    .review-badge.duplicate { background: #fff7ed; color: #ea580c; }
+
+    /* Review Summary Bar */
+    .review-summary-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: var(--radius-2xl);
+      margin-bottom: 24px;
+    }
+    .review-summary-icon {
+      width: 36px;
+      height: 36px;
+      background: #f3e8ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7c3aed;
+      flex-shrink: 0;
+    }
+    .review-summary-text { font-size: 14px; color: var(--color-gray-900); }
+    .review-summary-text strong { font-weight: 700; }
+    .review-summary-text span { display: block; font-size: 13px; color: var(--color-gray-500); margin-top: 2px; }
+
+    /* Review Footer */
+    .review-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-gray-200);
+    }
+    .review-footer-left { display: flex; align-items: center; gap: 12px; }
+
+    /* Success Modal */
+    .success-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-modal-overlay.open { display: flex; }
+    .success-modal {
+      background: white;
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow-xl);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .success-modal-close {
+      display: flex;
+      justify-content: flex-start;
+      padding: 16px 20px 0;
+    }
+    .success-modal-close button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-gray-400);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+    }
+    .success-modal-close button:hover { color: var(--color-gray-900); background: var(--color-gray-100); }
+    .success-modal-body { padding: 8px 32px 32px; }
+    .success-modal-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #f3e8ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: #7c3aed;
+    }
+    .success-modal-body h3 { font-size: 20px; font-weight: 700; color: var(--color-gray-900); margin-bottom: 8px; }
+    .success-modal-body p { font-size: 14px; color: var(--color-gray-500); margin-bottom: 24px; }
+
+    /* Divider */
+    .section-divider {
+      height: 1px;
+      background: var(--color-gray-200);
+      margin: 24px 0;
+    }
+
+    @media (max-width: 900px) {
+      .two-col-layout { grid-template-columns: 1fr; }
+      .review-stats { grid-template-columns: repeat(2, 1fr); }
+      .review-details-grid { grid-template-columns: 1fr; }
+      .review-detail-item { border-left: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="../index.html" class="text-gray-500 hover:text-gray-700">Dashboard</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <a href="companies.html" class="text-gray-500 hover:text-gray-700">الشركات</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <a href="company-details.html?id=1" class="text-gray-500 hover:text-gray-700">شركة المياه الوطنية</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-500">الدعوات</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900">إرسال دعوات</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-top">
+            <div class="page-header-info">
+              <div class="page-header-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+              </div>
+              <div>
+                <h1>إرسال دعوات</h1>
+                <p>دعوة الموظفين للانضمام إلى منصة ولاء بلس</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="badge" style="background: #f3e8ff; color: #7c3aed;">شركة المياه الوطنية</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Step Wizard Stepper -->
+        <div class="wizard-stepper" id="wizardStepper">
+          <div class="wizard-step active" id="wizardStep1">
+            <div class="wizard-step-indicator">
+              <div class="wizard-step-circle" id="stepCircle1">1</div>
+              <div class="wizard-step-label">تفاصيل الدعوة</div>
+            </div>
+          </div>
+          <div class="wizard-step-line" id="stepLine1"></div>
+          <div class="wizard-step" id="wizardStep2">
+            <div class="wizard-step-indicator">
+              <div class="wizard-step-circle" id="stepCircle2">2</div>
+              <div class="wizard-step-label">مراجعة وإرسال</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- STEP 1: Invitation Details -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="step1Section">
+          <div class="two-col-layout">
+
+            <!-- LEFT COLUMN: Form -->
+            <div class="card">
+              <div class="card-body" style="padding: 24px;">
+
+                <!-- Recipients -->
+                <div>
+                  <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    المستلمون
+                  </h3>
+
+                  <!-- Method Toggle -->
+                  <div class="method-toggle" id="methodToggle">
+                    <button type="button" class="method-toggle-btn active" id="methodEmail" onclick="switchMethod('email')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                      البريد الإلكتروني
+                    </button>
+                    <button type="button" class="method-toggle-btn" id="methodPhone" onclick="switchMethod('phone')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                      الجوال (SMS)
+                    </button>
+                  </div>
+
+                  <!-- Email Tags Input -->
+                  <div id="emailInputSection">
+                    <label class="form-label" style="margin-bottom: 6px;">عناوين البريد الإلكتروني</label>
+                    <div class="tags-input-wrapper" id="emailTagsWrapper" onclick="document.getElementById('emailTagInput').focus()">
+                      <input type="text" id="emailTagInput" placeholder="أدخل البريد الإلكتروني واضغط Enter" dir="ltr">
+                    </div>
+                    <div class="tags-count">
+                      <span class="count-badge latin-nums" id="emailCount">0</span>
+                      <span>مستلم</span>
+                    </div>
+                  </div>
+
+                  <!-- Phone Tags Input -->
+                  <div id="phoneInputSection" style="display: none;">
+                    <label class="form-label" style="margin-bottom: 6px;">أرقام الجوال</label>
+                    <div class="tags-input-wrapper" id="phoneTagsWrapper" onclick="document.getElementById('phoneTagInput').focus()">
+                      <input type="text" id="phoneTagInput" placeholder="أدخل رقم الجوال واضغط Enter" dir="ltr">
+                    </div>
+                    <div class="tags-count">
+                      <span class="count-badge latin-nums" id="phoneCount">0</span>
+                      <span>مستلم</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Invitation Details -->
+                <div>
+                  <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    تفاصيل الدعوة
+                  </h3>
+                  <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">القسم</label>
+                    <select class="form-select" id="departmentSelect">
+                      <option value="">— اختر القسم —</option>
+                      <option value="تقنية المعلومات">تقنية المعلومات</option>
+                      <option value="المالية">المالية</option>
+                      <option value="الموارد البشرية">الموارد البشرية</option>
+                      <option value="المبيعات">المبيعات</option>
+                      <option value="العمليات">العمليات</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">تاريخ الانتهاء</label>
+                    <input type="date" class="form-input latin-nums" id="expiryDateInput" onchange="updateExpiryPreview()">
+                    <span class="form-helper">اتركه فارغاً لعدم تحديد تاريخ انتهاء</span>
+                  </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Settings -->
+                <div>
+                  <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    الإعدادات
+                  </h3>
+
+                  <div class="setting-row">
+                    <div class="setting-row-info">
+                      <div class="setting-row-title">إرسال تذكير</div>
+                      <div class="setting-row-desc">إرسال تذكير إذا لم يتم قبول الدعوة خلال 3 أيام</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" id="toggleReminder" checked>
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row" id="welcomePointsRow">
+                    <div class="setting-row-info">
+                      <div class="setting-row-title">نقاط ترحيبية</div>
+                      <div class="setting-row-desc">منح نقاط مكافأة عند التسجيل</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" id="toggleWelcomePoints" onchange="handleWelcomePointsToggle()">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                  <div class="points-input-row" id="pointsInputRow">
+                    <label class="form-label" style="font-size: 13px;">عدد النقاط</label>
+                    <input type="number" class="form-input latin-nums" id="welcomePointsInput" value="100" min="1" style="max-width: 200px;" dir="ltr" oninput="updateWelcomePointsPreview()">
+                  </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="form-footer spread">
+                  <a href="company-details.html?id=1" class="figma-btn figma-btn-outline">إلغاء</a>
+                  <button type="button" class="figma-btn figma-btn-purple" onclick="goToStep2()">
+                    مراجعة وإرسال
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Notification Panel -->
+            <div class="notification-panel">
+
+              <!-- Send Notification -->
+              <div class="notification-card">
+                <div class="notification-card-header">
+                  <div class="notification-card-header-right">
+                    <div class="notification-card-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    </div>
+                    <div>
+                      <div class="notification-card-title">إرسال إشعار</div>
+                      <div class="notification-card-subtitle" id="notificationChannelLabel">سيتم إرسال الدعوة عبر البريد الإلكتروني</div>
+                    </div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="toggleSendNotification" checked onchange="handleNotificationToggle()">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Language Toggle -->
+              <div class="notification-card" id="languageCard">
+                <div class="notification-card-header">
+                  <div class="notification-card-header-right">
+                    <div class="notification-card-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    </div>
+                    <div>
+                      <div class="notification-card-title">اللغة</div>
+                      <div class="notification-card-subtitle" id="languageLabel">سيتم إرسال الإشعار باللغة العربية</div>
+                    </div>
+                  </div>
+                  <div class="lang-toggle">
+                    <button type="button" class="lang-toggle-btn active" id="langBtnAR" onclick="switchLanguage('ar')">عربي</button>
+                    <button type="button" class="lang-toggle-btn" id="langBtnEN" onclick="switchLanguage('en')">EN</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Customize Message -->
+              <div class="notification-card" id="customizeCard">
+                <div class="notification-card-header">
+                  <div class="notification-card-header-right">
+                    <div class="notification-card-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    </div>
+                    <div>
+                      <div class="notification-card-title">تخصيص الرسالة</div>
+                      <div class="notification-card-subtitle">استخدم رسالة مخصصة بدلاً من القالب الافتراضي</div>
+                    </div>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="toggleCustomize" onchange="handleCustomizeToggle()">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="notification-card-body" id="customMessageBody" style="display: none;">
+                  <label style="font-size: 13px; font-weight: 500; color: var(--color-gray-600); margin-bottom: 8px; display: block;">رسالة مخصصة</label>
+                  <!-- Rich Text Editor (for Email) -->
+                  <div class="rte-wrapper" id="rteEditor">
+                    <div class="rte-toolbar">
+                      <button type="button" class="rte-btn" onclick="rteCommand('bold')" title="غامق"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg></button>
+                      <button type="button" class="rte-btn" onclick="rteCommand('italic')" title="مائل"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg></button>
+                      <button type="button" class="rte-btn" onclick="rteCommand('underline')" title="تسطير"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg></button>
+                      <div class="rte-separator"></div>
+                      <button type="button" class="rte-btn" onclick="rteCommand('insertUnorderedList')" title="قائمة نقطية"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg></button>
+                      <button type="button" class="rte-btn" onclick="rteCommand('insertOrderedList')" title="قائمة مرقمة"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+                      <div class="rte-separator"></div>
+                      <button type="button" class="rte-btn" onclick="rteInsertLink()" title="رابط"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+                      <button type="button" class="rte-btn" onclick="rteCommand('removeFormat')" title="مسح التنسيق"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l4.6 4.6c1 1 1 2.5 0 3.4L13 19"/><path d="m2 21 4-4"/></svg></button>
+                    </div>
+                    <div class="rte-body" id="rteBody" contenteditable="true" data-placeholder="اكتب رسالة مخصصة لدعوة البريد الإلكتروني..." oninput="updatePreviewText()"></div>
+                  </div>
+                  <!-- Plain Textarea (for SMS) -->
+                  <textarea class="custom-msg-area" id="smsTextarea" style="display: none;" placeholder="اكتب رسالة نصية قصيرة لدعوة الـ SMS..." oninput="updatePreviewText()"></textarea>
+                </div>
+              </div>
+
+              <!-- Preview Card -->
+              <div class="notification-card" id="previewCard">
+                <div class="notification-card-header">
+                  <div class="notification-card-header-right">
+                    <div class="notification-card-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </div>
+                    <div>
+                      <div class="notification-card-title" id="previewTitle">معاينة البريد الإلكتروني</div>
+                      <div class="notification-card-subtitle" id="previewSubtitle">كيف ستبدو الدعوة</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Email Preview Body -->
+                <div class="notification-card-body" id="emailPreviewBody">
+                  <div class="email-preview-content">
+                    <img src="../public/assets/WalaPlus.png" alt="WalaPlus" class="email-preview-logo">
+                    <h2 class="email-preview-heading" id="emailPreviewHeading">!أنت مدعو</h2>
+                    <p class="email-preview-text" id="emailPreviewText">
+                      قامت <strong>شركة المياه الوطنية</strong> بدعوتك للانضمام إلى ولاء بلس، منصة مكافآت الموظفين.
+                      ابدأ بجمع النقاط والاستمتاع بالمزايا الحصرية اليوم!
+                    </p>
+                    <p id="emailPointsBadge" style="display: none; background: #f3e8ff; color: #7c3aed; padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-top: 12px;">
+                      🎁 ستحصل على <span id="emailPointsAmount">100</span> نقطة ترحيبية!
+                    </p>
+                    <p id="emailExpiryText" style="display: none; font-size: 13px; color: var(--color-gray-400); margin-top: 16px;"></p>
+                    <a href="#" class="email-preview-btn" id="emailPreviewBtn">قبول الدعوة</a>
+                  </div>
+                </div>
+
+                <!-- SMS Preview Body -->
+                <div class="notification-card-body" id="smsPreviewBody" style="display: none;">
+                  <div class="sms-preview-wrapper">
+                    <div class="sms-phone-frame">
+                      <div class="sms-phone-screen">
+                        <div class="sms-phone-header">
+                          <div class="sms-phone-avatar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/></svg>
+                          </div>
+                          <div>
+                            <div class="sms-phone-sender">WalaPlus</div>
+                            <div class="sms-phone-number">رمز قصير</div>
+                          </div>
+                        </div>
+                        <div class="sms-chat-area">
+                          <div class="sms-bubble">
+                            <span id="smsBubbleMsg">شركة المياه الوطنية تدعوك للانضمام إلى ولاء بلس! اقبل الدعوة وابدأ بجمع المكافآت.</span>
+                            <span id="smsPointsLine" style="display: none;"><br>🎁 ستحصل على <span id="smsPointsAmount">100</span> نقطة ترحيبية!</span>
+                            <span id="smsExpiryText" style="display: none;"></span>
+                            <br>
+                            <a href="#" class="sms-bubble-link">حمّل التطبيق: walaplus.com/app</a>
+                          </div>
+                          <div class="sms-bubble-time">الآن</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Shown when notification is OFF -->
+                <div class="notification-off-msg" id="previewOffMsg" style="display: none;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 12px; display: block;"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="1" x2="23" y1="1" y2="23"/></svg>
+                  لن يتم إرسال إشعار.<br>سيتم إضافة الموظفين بصمت.
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════ -->
+        <!-- STEP 2: Review & Send -->
+        <!-- ══════════════════════════════════════════ -->
+        <div id="step2Section" class="review-section">
+          <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div class="card-body">
+              <div class="review-header">
+                <h2>مراجعة وإرسال</h2>
+                <p>راجع بيانات الدعوات قبل الإرسال</p>
+              </div>
+
+              <div class="review-stats">
+                <div class="review-stat-card valid">
+                  <div class="review-stat-value latin-nums" id="reviewValidCount">0</div>
+                  <div class="review-stat-label">صالح</div>
+                </div>
+                <div class="review-stat-card invalid">
+                  <div class="review-stat-value latin-nums" id="reviewInvalidCount">0</div>
+                  <div class="review-stat-label">غير صالح</div>
+                </div>
+                <div class="review-stat-card existing">
+                  <div class="review-stat-value latin-nums" id="reviewExistingCount">0</div>
+                  <div class="review-stat-label">مسجل مسبقاً</div>
+                </div>
+                <div class="review-stat-card duplicate">
+                  <div class="review-stat-value latin-nums" id="reviewDuplicateCount">0</div>
+                  <div class="review-stat-label">مكرر</div>
+                </div>
+              </div>
+
+              <!-- Invitation Settings Summary -->
+              <div class="review-details">
+                <h3 class="review-details-title">إعدادات الدعوة</h3>
+                <div class="review-details-grid">
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">طريقة الإرسال</div>
+                    <div class="review-detail-value" id="reviewMethod">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">القسم</div>
+                    <div class="review-detail-value" id="reviewDepartment">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">تاريخ الانتهاء</div>
+                    <div class="review-detail-value" id="reviewExpiry">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">إرسال تذكير</div>
+                    <div class="review-detail-value" id="reviewReminder">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">نقاط ترحيبية</div>
+                    <div class="review-detail-value" id="reviewWelcomePoints">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">الإشعار</div>
+                    <div class="review-detail-value" id="reviewNotification">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">اللغة</div>
+                    <div class="review-detail-value" id="reviewLanguage">—</div>
+                  </div>
+                  <div class="review-detail-item">
+                    <div class="review-detail-label">رسالة مخصصة</div>
+                    <div class="review-detail-value" id="reviewCustomMsg">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Invitee Table -->
+              <div class="review-table-wrapper">
+                <h3 class="review-table-title">معاينة المدعوين</h3>
+                <table class="review-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th id="reviewContactHeader">البريد الإلكتروني</th>
+                      <th>الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reviewTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Summary Bar -->
+              <div class="review-summary-bar" id="reviewSummaryBar">
+                <div class="review-summary-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="review-summary-text">
+                  <strong id="reviewSummaryMain">0 موظف سيتم دعوتهم</strong>
+                  <span id="reviewSummaryDetail"></span>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div class="review-footer">
+                <button type="button" class="figma-btn figma-btn-outline" onclick="goBackToStep1()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                  السابق
+                </button>
+                <div class="review-footer-left">
+                  <a href="company-details.html?id=1" class="figma-btn figma-btn-outline">إلغاء</a>
+                  <button type="button" class="figma-btn figma-btn-purple" onclick="confirmSendInvitations()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    إرسال الدعوات (<span class="latin-nums" id="reviewSendCount">0</span>)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-modal-overlay" id="successModalOverlay">
+    <div class="success-modal">
+      <div class="success-modal-close">
+        <button onclick="closeSuccessModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="success-modal-body">
+        <div class="success-modal-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h3>تم إرسال الدعوات بنجاح!</h3>
+        <p id="successMessage">0 دعوة تم إرسالها</p>
+        <button class="figma-btn figma-btn-purple" onclick="closeSuccessModal()">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // ── State ──
+    var currentMethod = 'email';
+    var currentLang = 'ar';
+    var emailTags = [];
+    var phoneTags = [];
+
+    // ── Default preview texts ──
+    var previewTexts = {
+      ar: {
+        heading: '!أنت مدعو',
+        email: 'قامت <strong>شركة المياه الوطنية</strong> بدعوتك للانضمام إلى ولاء بلس، منصة مكافآت الموظفين. ابدأ بجمع النقاط والاستمتاع بالمزايا الحصرية اليوم!',
+        sms: 'شركة المياه الوطنية تدعوك للانضمام إلى ولاء بلس! اقبل الدعوة وابدأ بجمع المكافآت.',
+        btn: 'قبول الدعوة',
+        appLink: 'حمّل التطبيق: walaplus.com/app',
+        points: '🎁 ستحصل على <span id="emailPointsAmount">{pts}</span> نقطة ترحيبية!',
+        smsPoints: '🎁 ستحصل على <span id="smsPointsAmount">{pts}</span> نقطة ترحيبية!'
+      },
+      en: {
+        heading: "You're Invited!",
+        email: '<strong>National Water Company</strong> has invited you to join WalaPlus, the employee rewards platform. Start earning points and enjoying exclusive benefits today!',
+        sms: 'National Water Company invites you to join WalaPlus! Accept your invitation and start earning rewards.',
+        btn: 'Accept Invitation',
+        appLink: 'Download the app: walaplus.com/app',
+        points: '🎁 You\'ll receive <span id="emailPointsAmount">{pts}</span> welcome points!',
+        smsPoints: '🎁 You\'ll receive <span id="smsPointsAmount">{pts}</span> welcome points!'
+      }
+    };
+    var defaultEmailMsg = previewTexts.ar.email;
+    var defaultSmsMsg = previewTexts.ar.sms;
+
+    // ── Mock emails to pre-populate ──
+    var mockEmails = [
+      'fahad.mutairi@nwc.com.sa',
+      'nouf.otaibi@nwc.com.sa',
+      'abdullah.dosari@nwc.com.sa',
+      'reem.shahri@nwc.com.sa',
+      'majed.qarni@nwc.com.sa',
+      'sarah.harbi@nwc.com.sa',
+      'khaled.ghamdi@nwc.com.sa',
+      'mona.subaie@nwc.com.sa'
+    ];
+
+    // ══════════════════════════════════════════
+    // TAGS INPUT SYSTEM
+    // ══════════════════════════════════════════
+
+    function createTagElement(text, container, list) {
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.innerHTML = '<span style="direction:ltr;unicode-bidi:isolate;" class="latin-nums">' + escapeHtml(text) + '</span>' +
+        '<button type="button" class="tag-remove" onclick="removeTag(this)" aria-label="إزالة">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>' +
+        '</button>';
+      tag.dataset.value = text;
+      var input = container.querySelector('input');
+      container.insertBefore(tag, input);
+    }
+
+    function removeTag(btn) {
+      var tag = btn.parentElement;
+      var wrapper = tag.parentElement;
+      var value = tag.dataset.value;
+      tag.remove();
+      if (wrapper.id === 'emailTagsWrapper') {
+        emailTags = emailTags.filter(function(t) { return t !== value; });
+        updateTagCount('email');
+      } else {
+        phoneTags = phoneTags.filter(function(t) { return t !== value; });
+        updateTagCount('phone');
+      }
+    }
+
+    function addTag(value, type) {
+      value = value.trim();
+      if (!value) return false;
+
+      if (type === 'email') {
+        if (emailTags.indexOf(value) !== -1) return false;
+        emailTags.push(value);
+        createTagElement(value, document.getElementById('emailTagsWrapper'), emailTags);
+        updateTagCount('email');
+      } else {
+        if (phoneTags.indexOf(value) !== -1) return false;
+        phoneTags.push(value);
+        createTagElement(value, document.getElementById('phoneTagsWrapper'), phoneTags);
+        updateTagCount('phone');
+      }
+      return true;
+    }
+
+    function updateTagCount(type) {
+      if (type === 'email') {
+        document.getElementById('emailCount').textContent = emailTags.length;
+      } else {
+        document.getElementById('phoneCount').textContent = phoneTags.length;
+      }
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Email tag input
+    var emailInput = document.getElementById('emailTagInput');
+    emailInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        var val = this.value.replace(/,/g, '').trim();
+        if (val) {
+          addTag(val, 'email');
+          this.value = '';
+        }
+      }
+      if (e.key === 'Backspace' && !this.value && emailTags.length > 0) {
+        var lastTag = emailTags[emailTags.length - 1];
+        emailTags.pop();
+        var wrapper = document.getElementById('emailTagsWrapper');
+        var tags = wrapper.querySelectorAll('.tag');
+        if (tags.length > 0) tags[tags.length - 1].remove();
+        updateTagCount('email');
+      }
+    });
+    emailInput.addEventListener('blur', function() {
+      var val = this.value.replace(/,/g, '').trim();
+      if (val) {
+        addTag(val, 'email');
+        this.value = '';
+      }
+    });
+    emailInput.addEventListener('paste', function(e) {
+      e.preventDefault();
+      var paste = (e.clipboardData || window.clipboardData).getData('text');
+      var items = paste.split(/[\n,;]+/);
+      items.forEach(function(item) {
+        var trimmed = item.trim();
+        if (trimmed) addTag(trimmed, 'email');
+      });
+    });
+
+    // Phone tag input
+    var phoneInput = document.getElementById('phoneTagInput');
+    phoneInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        var val = this.value.replace(/,/g, '').trim();
+        if (val) {
+          addTag(val, 'phone');
+          this.value = '';
+        }
+      }
+      if (e.key === 'Backspace' && !this.value && phoneTags.length > 0) {
+        phoneTags.pop();
+        var wrapper = document.getElementById('phoneTagsWrapper');
+        var tags = wrapper.querySelectorAll('.tag');
+        if (tags.length > 0) tags[tags.length - 1].remove();
+        updateTagCount('phone');
+      }
+    });
+    phoneInput.addEventListener('blur', function() {
+      var val = this.value.replace(/,/g, '').trim();
+      if (val) {
+        addTag(val, 'phone');
+        this.value = '';
+      }
+    });
+    phoneInput.addEventListener('paste', function(e) {
+      e.preventDefault();
+      var paste = (e.clipboardData || window.clipboardData).getData('text');
+      var items = paste.split(/[\n,;]+/);
+      items.forEach(function(item) {
+        var trimmed = item.trim();
+        if (trimmed) addTag(trimmed, 'phone');
+      });
+    });
+
+    // ── Pre-populate mock emails ──
+    mockEmails.forEach(function(email) {
+      addTag(email, 'email');
+    });
+
+    // ══════════════════════════════════════════
+    // METHOD TOGGLE
+    // ══════════════════════════════════════════
+
+    function switchMethod(method) {
+      currentMethod = method;
+      document.getElementById('methodEmail').classList.toggle('active', method === 'email');
+      document.getElementById('methodPhone').classList.toggle('active', method === 'phone');
+      document.getElementById('emailInputSection').style.display = method === 'email' ? 'block' : 'none';
+      document.getElementById('phoneInputSection').style.display = method === 'phone' ? 'block' : 'none';
+
+      // Update notification channel label
+      document.getElementById('notificationChannelLabel').textContent =
+        method === 'email' ? 'سيتم إرسال الدعوة عبر البريد الإلكتروني' : 'سيتم إرسال الدعوة عبر SMS';
+      document.getElementById('previewTitle').textContent =
+        method === 'email' ? 'معاينة البريد الإلكتروني' : 'معاينة الرسالة النصية';
+
+      // Update preview visibility
+      var notifOn = document.getElementById('toggleSendNotification').checked;
+      if (notifOn) {
+        document.getElementById('emailPreviewBody').style.display = method === 'email' ? 'block' : 'none';
+        document.getElementById('smsPreviewBody').style.display = method === 'phone' ? 'block' : 'none';
+      }
+
+      // Update customize editor
+      var isCustomizing = document.getElementById('toggleCustomize').checked;
+      if (isCustomizing) {
+        document.getElementById('rteEditor').style.display = method === 'email' ? 'block' : 'none';
+        document.getElementById('smsTextarea').style.display = method === 'phone' ? 'block' : 'none';
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // NOTIFICATION PANEL
+    // ══════════════════════════════════════════
+
+    function handleNotificationToggle() {
+      var isOn = document.getElementById('toggleSendNotification').checked;
+      var isEmail = currentMethod === 'email';
+      document.getElementById('languageCard').style.display = isOn ? 'block' : 'none';
+      document.getElementById('customizeCard').style.display = isOn ? 'block' : 'none';
+      if (isOn) {
+        document.getElementById('emailPreviewBody').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsPreviewBody').style.display = isEmail ? 'none' : 'block';
+        document.getElementById('previewOffMsg').style.display = 'none';
+      } else {
+        document.getElementById('emailPreviewBody').style.display = 'none';
+        document.getElementById('smsPreviewBody').style.display = 'none';
+        document.getElementById('previewOffMsg').style.display = 'block';
+      }
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('langBtnAR').classList.toggle('active', lang === 'ar');
+      document.getElementById('langBtnEN').classList.toggle('active', lang === 'en');
+      document.getElementById('languageLabel').textContent =
+        lang === 'ar' ? 'سيتم إرسال الإشعار باللغة العربية' : 'Notification will be sent in English';
+
+      var t = previewTexts[lang];
+      var isCustomizing = document.getElementById('toggleCustomize').checked;
+
+      document.getElementById('emailPreviewHeading').textContent = t.heading;
+      if (!isCustomizing) {
+        document.getElementById('emailPreviewText').innerHTML = t.email;
+        defaultEmailMsg = t.email;
+      }
+      document.getElementById('emailPreviewBtn').textContent = t.btn;
+
+      if (!isCustomizing) {
+        document.getElementById('smsBubbleMsg').innerHTML = t.sms;
+        defaultSmsMsg = t.sms;
+      }
+      var smsLink = document.querySelector('.sms-bubble-link');
+      if (smsLink) smsLink.textContent = t.appLink;
+
+      var emailContent = document.querySelector('.email-preview-content');
+      if (emailContent) emailContent.style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+      var smsBubble = document.querySelector('.sms-bubble');
+      if (smsBubble) smsBubble.style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+
+      updateExpiryPreview();
+      updateWelcomePointsPreview();
+    }
+
+    function handleCustomizeToggle() {
+      var isOn = document.getElementById('toggleCustomize').checked;
+      document.getElementById('customMessageBody').style.display = isOn ? 'block' : 'none';
+      if (isOn) {
+        var isEmail = currentMethod === 'email';
+        document.getElementById('rteEditor').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsTextarea').style.display = isEmail ? 'none' : 'block';
+      }
+      if (!isOn) {
+        document.getElementById('emailPreviewText').innerHTML = defaultEmailMsg;
+        document.getElementById('smsBubbleMsg').innerHTML = defaultSmsMsg;
+      }
+    }
+
+    function rteCommand(command) {
+      document.execCommand(command, false, null);
+      document.getElementById('rteBody').focus();
+      updatePreviewText();
+    }
+
+    function rteInsertLink() {
+      var url = prompt('أدخل الرابط:', 'https://');
+      if (url) {
+        document.execCommand('createLink', false, url);
+        document.getElementById('rteBody').focus();
+        updatePreviewText();
+      }
+    }
+
+    function updatePreviewText() {
+      if (currentMethod === 'email') {
+        var html = document.getElementById('rteBody').innerHTML.trim();
+        var temp = document.createElement('div');
+        temp.innerHTML = html;
+        var hasContent = temp.textContent.trim();
+        document.getElementById('emailPreviewText').innerHTML = hasContent ? html : defaultEmailMsg;
+      } else {
+        var text = document.getElementById('smsTextarea').value.trim();
+        document.getElementById('smsBubbleMsg').innerHTML = text ? text.replace(/\n/g, '<br>') : defaultSmsMsg;
+      }
+    }
+
+    function updateExpiryPreview() {
+      var dateVal = document.getElementById('expiryDateInput').value;
+      var emailExpiry = document.getElementById('emailExpiryText');
+      var smsExpiry = document.getElementById('smsExpiryText');
+
+      if (dateVal) {
+        var date = new Date(dateVal);
+        var options = { year: 'numeric', month: 'long', day: 'numeric' };
+        emailExpiry.style.display = 'block';
+        if (smsExpiry) smsExpiry.style.display = 'inline';
+        if (currentLang === 'ar') {
+          var formattedAr = date.toLocaleDateString('ar-SA', options);
+          emailExpiry.textContent = 'تنتهي صلاحية الدعوة في ' + formattedAr;
+          if (smsExpiry) smsExpiry.textContent = ' ⏳ تنتهي في ' + formattedAr;
+        } else {
+          var formatted = date.toLocaleDateString('en-US', options);
+          emailExpiry.textContent = 'This invitation expires on ' + formatted;
+          if (smsExpiry) smsExpiry.textContent = ' ⏳ Expires on ' + formatted;
+        }
+      } else {
+        emailExpiry.style.display = 'none';
+        if (smsExpiry) smsExpiry.style.display = 'none';
+      }
+    }
+
+    // ══════════════════════════════════════════
+    // WELCOME POINTS
+    // ══════════════════════════════════════════
+
+    function handleWelcomePointsToggle() {
+      var isOn = document.getElementById('toggleWelcomePoints').checked;
+      document.getElementById('pointsInputRow').classList.toggle('show', isOn);
+      updateWelcomePointsPreview();
+    }
+
+    function updateWelcomePointsPreview() {
+      var isOn = document.getElementById('toggleWelcomePoints').checked;
+      var amount = document.getElementById('welcomePointsInput').value || '100';
+      var t = previewTexts[currentLang];
+
+      // Email preview
+      var emailBadge = document.getElementById('emailPointsBadge');
+      emailBadge.style.display = isOn ? 'block' : 'none';
+      emailBadge.innerHTML = t.points.replace('{pts}', amount);
+
+      // SMS preview
+      var smsLine = document.getElementById('smsPointsLine');
+      smsLine.style.display = isOn ? 'inline' : 'none';
+      smsLine.innerHTML = '<br>' + t.smsPoints.replace('{pts}', amount);
+    }
+
+    // ══════════════════════════════════════════
+    // STEP NAVIGATION
+    // ══════════════════════════════════════════
+
+    function goToStep2() {
+      var tags = currentMethod === 'email' ? emailTags : phoneTags;
+      if (tags.length === 0) {
+        showToast('يرجى إدخال مستلم واحد على الأقل', 'error');
+        return;
+      }
+
+      // Build review data
+      buildReviewData();
+
+      // Switch sections
+      document.getElementById('step1Section').style.display = 'none';
+      document.getElementById('step2Section').style.display = 'block';
+
+      document.getElementById('wizardStep1').classList.remove('active');
+      document.getElementById('wizardStep1').classList.add('completed');
+      document.getElementById('stepCircle1').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+      document.getElementById('stepLine1').classList.add('completed');
+      document.getElementById('wizardStep2').classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBackToStep1() {
+      document.getElementById('step1Section').style.display = 'block';
+      document.getElementById('step2Section').style.display = 'none';
+
+      document.getElementById('wizardStep1').classList.add('active');
+      document.getElementById('wizardStep1').classList.remove('completed');
+      document.getElementById('stepCircle1').textContent = '1';
+      document.getElementById('stepLine1').classList.remove('completed');
+      document.getElementById('wizardStep2').classList.remove('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ══════════════════════════════════════════
+    // BUILD REVIEW DATA (mock)
+    // ══════════════════════════════════════════
+
+    function buildReviewData() {
+      var tags = currentMethod === 'email' ? emailTags : phoneTags;
+      var isEmail = currentMethod === 'email';
+
+      // Mock statuses: first 4 valid, next 2 existing, 1 invalid, 1 duplicate
+      var mockEntries = [];
+      tags.forEach(function(tag, i) {
+        var status = 'valid';
+        if (i === tags.length - 1 && tags.length > 1) status = 'duplicate';
+        else if (i === tags.length - 2 && tags.length > 2) status = 'invalid';
+        else if (i >= 4 && i <= 5 && tags.length > 6) status = 'existing';
+        mockEntries.push({ contact: tag, status: status });
+      });
+
+      var statusLabels = {
+        valid: '<span class="review-badge valid">صالح</span>',
+        invalid: '<span class="review-badge invalid">غير صالح</span>',
+        existing: '<span class="review-badge existing">مسجل مسبقاً</span>',
+        duplicate: '<span class="review-badge duplicate">مكرر</span>'
+      };
+
+      var validCount = mockEntries.filter(function(d) { return d.status === 'valid'; }).length;
+      var invalidCount = mockEntries.filter(function(d) { return d.status === 'invalid'; }).length;
+      var existingCount = mockEntries.filter(function(d) { return d.status === 'existing'; }).length;
+      var duplicateCount = mockEntries.filter(function(d) { return d.status === 'duplicate'; }).length;
+
+      document.getElementById('reviewValidCount').textContent = validCount;
+      document.getElementById('reviewInvalidCount').textContent = invalidCount;
+      document.getElementById('reviewExistingCount').textContent = existingCount;
+      document.getElementById('reviewDuplicateCount').textContent = duplicateCount;
+
+      // Settings summary
+      document.getElementById('reviewMethod').textContent = isEmail ? 'البريد الإلكتروني' : 'الجوال (SMS)';
+
+      var deptVal = document.getElementById('departmentSelect').value;
+      document.getElementById('reviewDepartment').textContent = deptVal || 'غير محدد';
+
+      var expiryVal = document.getElementById('expiryDateInput').value;
+      document.getElementById('reviewExpiry').textContent = expiryVal || 'بدون تاريخ انتهاء';
+
+      var reminderOn = document.getElementById('toggleReminder').checked;
+      document.getElementById('reviewReminder').innerHTML = reminderOn
+        ? '<span class="review-on">مفعّل</span>' : '<span class="review-off">معطّل</span>';
+
+      var welcomePointsOn = document.getElementById('toggleWelcomePoints').checked;
+      if (welcomePointsOn) {
+        var pts = document.getElementById('welcomePointsInput').value || '100';
+        document.getElementById('reviewWelcomePoints').innerHTML = '<span class="review-on">مفعّل</span> — <span class="latin-nums">' + pts + '</span> نقطة';
+      } else {
+        document.getElementById('reviewWelcomePoints').innerHTML = '<span class="review-off">معطّل</span>';
+      }
+
+      var notifOn = document.getElementById('toggleSendNotification').checked;
+      var channelLabel = isEmail ? 'بريد إلكتروني' : 'SMS';
+      document.getElementById('reviewNotification').innerHTML = notifOn
+        ? '<span class="review-on">مفعّل</span> — عبر ' + channelLabel
+        : '<span class="review-off">معطّل</span> — بدون إشعار';
+
+      document.getElementById('reviewLanguage').textContent = currentLang === 'ar' ? 'العربية' : 'English';
+
+      var customOn = document.getElementById('toggleCustomize').checked;
+      if (customOn && notifOn) {
+        var plainText = '';
+        if (isEmail) {
+          var customHtml = document.getElementById('rteBody').innerHTML.trim();
+          var tempDiv = document.createElement('div');
+          tempDiv.innerHTML = customHtml;
+          plainText = tempDiv.textContent || tempDiv.innerText || '';
+        } else {
+          plainText = document.getElementById('smsTextarea').value.trim();
+        }
+        document.getElementById('reviewCustomMsg').textContent = plainText.length > 60 ? plainText.substring(0, 60) + '...' : (plainText || 'القالب الافتراضي');
+      } else {
+        document.getElementById('reviewCustomMsg').textContent = notifOn ? 'القالب الافتراضي' : '—';
+      }
+
+      // Table header
+      document.getElementById('reviewContactHeader').textContent = isEmail ? 'البريد الإلكتروني' : 'رقم الجوال';
+
+      // Populate table
+      var tbody = document.getElementById('reviewTableBody');
+      tbody.innerHTML = '';
+      mockEntries.forEach(function(entry, i) {
+        var row = '<tr>' +
+          '<td class="latin-nums">' + (i + 1) + '</td>' +
+          '<td class="latin-nums" style="direction:ltr;unicode-bidi:isolate;">' + escapeHtml(entry.contact) + '</td>' +
+          '<td>' + statusLabels[entry.status] + '</td>' +
+          '</tr>';
+        tbody.innerHTML += row;
+      });
+
+      // Summary bar
+      var skippedCount = invalidCount + duplicateCount + existingCount;
+      document.getElementById('reviewSummaryMain').textContent = validCount + ' موظف سيتم دعوتهم';
+      document.getElementById('reviewSummaryDetail').textContent = skippedCount > 0
+        ? skippedCount + ' سجل غير صالح أو مكرر أو مسجل سيتم تخطيه'
+        : 'جميع السجلات صالحة';
+      document.getElementById('reviewSendCount').textContent = validCount;
+    }
+
+    // ══════════════════════════════════════════
+    // SEND INVITATIONS
+    // ══════════════════════════════════════════
+
+    function confirmSendInvitations() {
+      var validCount = parseInt(document.getElementById('reviewValidCount').textContent);
+      if (validCount === 0) {
+        showToast('لا توجد سجلات صالحة لإرسال الدعوات', 'error');
+        return;
+      }
+      document.getElementById('successMessage').textContent = validCount + ' دعوة تم إرسالها';
+      document.getElementById('successModalOverlay').classList.add('open');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModalOverlay').classList.remove('open');
+      window.location.href = 'company-details.html?id=1';
+    }
+
+    document.getElementById('successModalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeSuccessModal();
+    });
+
+    // ══════════════════════════════════════════
+    // TOAST
+    // ══════════════════════════════════════════
+
+    function showToast(message, type) {
+      type = type || 'info';
+      var toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;max-width:400px;';
+      if (type === 'success') toast.style.background = '#00ce8b';
+      if (type === 'error') toast.style.background = '#ef4444';
+      if (type === 'info') toast.style.background = '#3b82f6';
+      toast.innerHTML = '<span>' + message + '</span>';
+      document.body.appendChild(toast);
+      setTimeout(function() { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(function() {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(function() { toast.remove(); }, 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

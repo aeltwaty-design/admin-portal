@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>العروض الخاصة - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Page Header (Figma) ── */
+    .figma-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Figma Stats ── */
+    .figma-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .figma-stat-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 16px;
+    }
+    .figma-stat-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      flex: 1;
+    }
+    .figma-stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--figma-text-primary);
+      line-height: 1.4;
+    }
+    .figma-stat-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--figma-text-primary);
+      line-height: 1.5;
+    }
+    .figma-stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .figma-stat-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* ── Figma Table ── */
+    .figma-table-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .figma-table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      gap: 12px;
+    }
+    .figma-table-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fafbfc;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 280px;
+    }
+    .figma-table-search input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      width: 100%;
+      font-family: inherit;
+    }
+    .figma-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .figma-table th {
+      padding: 14px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--figma-text-secondary);
+      background: #fafbfc;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .figma-table td {
+      padding: 20px;
+      font-size: 14px;
+      color: var(--figma-text-primary);
+      border-bottom: 1px solid var(--figma-border-subtle);
+      vertical-align: middle;
+    }
+
+    /* ── Figma Tabs ── */
+    .figma-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      padding: 0 20px;
+    }
+    .figma-tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .figma-tab.active {
+      color: var(--figma-accent);
+      font-weight: 600;
+    }
+    .figma-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--figma-accent);
+      border-radius: 2px 2px 0 0;
+    }
+    .figma-tab .tab-count {
+      font-size: 11px;
+      background: var(--figma-border-subtle);
+      color: var(--figma-text-secondary);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .figma-tab.active .tab-count {
+      background: var(--figma-bg-teal);
+      color: var(--figma-accent);
+    }
+
+    /* ── Figma Pagination ── */
+    .figma-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .figma-pagination-info {
+      font-size: 13px;
+      color: var(--figma-text-secondary);
+    }
+    .figma-pagination-pages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .figma-page-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: none;
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .figma-page-btn:hover {
+      background: #fafbfc;
+    }
+    .figma-page-btn.active {
+      background: var(--figma-accent);
+      color: white;
+      font-weight: 600;
+    }
+    .figma-pagination-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--figma-text-secondary);
+    }
+    .figma-pagination-size select {
+      padding: 6px 10px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--figma-text-primary);
+      background: white;
+      cursor: pointer;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-tab:hover {
+      color: #374151;
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .filter-tab.active {
+      background: white;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .filter-tab .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-inline-start: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #6b7280;
+      border-radius: 10px;
+    }
+    .filter-tab.active .badge-count {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      padding: 8px 40px 8px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 260px;
+      transition: all 0.2s;
+      background: white;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .search-box svg {
+      position: absolute;
+      left: auto;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .type-badge.discount {
+      background: #cef5e6;
+      color: #00a86f;
+    }
+    .type-badge.cashback {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-inline-start: 6px;
+    }
+    .status-dot.active { background: #00CE8B; }
+    .status-dot.inactive { background: #ef4444; }
+    .offer-status {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .offer-status.active { color: #00a86f; }
+    .offer-status.inactive { color: #dc2626; }
+    .row-actions {
+      position: relative;
+    }
+    .row-actions-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .row-actions-trigger:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .row-actions-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      z-index: 50;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      min-width: 180px;
+      padding: 4px 0;
+    }
+    .row-actions-menu.show {
+      display: block;
+    }
+    .row-actions-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+      font-family: inherit;
+    }
+    .row-actions-item:hover {
+      background: #f3f4f6;
+    }
+    .row-actions-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .row-actions-item.danger {
+      color: #dc2626;
+    }
+    .row-actions-item.danger:hover {
+      background: #fef2f2;
+    }
+    .row-actions-divider {
+      border-top: 1px solid #f3f4f6;
+      margin: 4px 0;
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pagination-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .page-size-select {
+      padding: 6px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pagination-info {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .pagination-pages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pagination-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .pagination-btn:hover:not(:disabled):not(.active) {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    .pagination-btn.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .pagination-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .pagination-dots {
+      padding: 0 4px;
+      color: #9ca3af;
+    }
+    .confirm-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.4);
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-modal-overlay.show {
+      display: flex;
+    }
+    .confirm-modal {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    .confirm-modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .confirm-modal-icon.danger {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+    .confirm-modal-icon.warning {
+      background: #fffbeb;
+      color: #d97706;
+    }
+    .confirm-modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .confirm-modal-text {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .confirm-modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Bulk Actions Bar */
+    .bulk-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .bulk-bar.show { display: flex; }
+    .bulk-bar-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1d4ed8;
+    }
+    .bulk-bar-count {
+      background: #2563eb;
+      color: white;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .bulk-bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .bulk-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .bulk-btn svg { width: 14px; height: 14px; }
+    .bulk-btn.enable { background: #cef5e6; color: #00a86f; }
+    .bulk-btn.enable:hover { background: #b3f0db; }
+    .bulk-btn.disable { background: #fef3c7; color: #d97706; }
+    .bulk-btn.disable:hover { background: #fde68a; }
+    .bulk-btn.delete { background: #fef2f2; color: #dc2626; }
+    .bulk-btn.delete:hover { background: #fee2e2; }
+    .bulk-btn.deselect { background: white; color: #6b7280; border: 1px solid #e5e7eb; }
+    .bulk-btn.deselect:hover { background: #f9fafb; }
+
+    /* Row Checkbox */
+    .row-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+
+    /* Export Button */
+    .btn-export {
+      padding: 8px 16px;
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-export:hover { background: #f9fafb; border-color: #d1d5db; }
+    .btn-export svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Page Header -->
+        <div class="figma-page-header">
+          <div>
+            <div class="page-header-title">العروض الخاصة</div>
+            <div class="page-header-desc">إدارة العروض الحصرية للشركات المشتركة</div>
+          </div>
+          <div class="figma-cta-group">
+            <button class="figma-btn figma-btn-outline" onclick="exportOffers()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              تصدير
+            </button>
+            <a href="add-offer.html" class="figma-btn figma-btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"/><path d="M12 5v14"/>
+              </svg>
+              إضافة عرض
+            </a>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="figma-stats-row">
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">40</div>
+              <div class="figma-stat-label">إجمالي العروض</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-purple);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7c6cc4" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" x2="7.01" y1="7" y2="7"/></svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">32</div>
+              <div class="figma-stat-label">عروض فعالة</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-teal);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00ce8b" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">8</div>
+              <div class="figma-stat-label">غير فعالة</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-yellow);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#e5a300" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">520</div>
+              <div class="figma-stat-label">مرات الاستخدام</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-blue);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2bb5c4" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="figma-table-card">
+          <div class="figma-table-toolbar">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <h3 style="font-size:16px;font-weight:700;color:var(--figma-text-primary);margin:0;">قائمة العروض</h3>
+              <div class="figma-table-search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" placeholder="بحث عن عرض..." id="offerSearch" oninput="searchOffers()">
+              </div>
+            </div>
+          </div>
+          <div class="figma-tabs">
+            <button class="figma-tab active" data-filter="all" onclick="filterOffers('all', this)">
+              الكل
+              <span class="tab-count latin-nums">40</span>
+            </button>
+            <button class="figma-tab" data-filter="active" onclick="filterOffers('active', this)">
+              فعال
+              <span class="tab-count latin-nums">32</span>
+            </button>
+            <button class="figma-tab" data-filter="inactive" onclick="filterOffers('inactive', this)">
+              غير فعال
+              <span class="tab-count latin-nums">8</span>
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table class="figma-table" id="offersTable">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>اسم العرض</th>
+                  <th>المتجر</th>
+                  <th>الشركة</th>
+                  <th>النوع</th>
+                  <th>القيمة</th>
+                  <th>الحالة</th>
+                  <th style="width: 60px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="active">
+                  <td class="latin-nums text-center">1</td>
+                  <td class="font-medium">خصم 25% على الإلكترونيات</td>
+                  <td>أمازون</td>
+                  <td>أرامكو</td>
+                  <td><span class="type-badge discount">خصم</span></td>
+                  <td class="latin-nums">25%</td>
+                  <td>
+                    <span class="offer-status active">
+                      <span class="status-dot active"></span>
+                      فعال
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a class="row-actions-item" href="offer-details.html">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="confirmToggleStatus('خصم 25% على الإلكترونيات', this)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                          تعطيل
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="confirmDelete('خصم 25% على الإلكترونيات')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-status="active">
+                  <td class="latin-nums text-center">2</td>
+                  <td class="font-medium">Cashback 15%</td>
+                  <td>نون</td>
+                  <td>STC</td>
+                  <td><span class="type-badge cashback">استرداد نقدي</span></td>
+                  <td class="latin-nums">15%</td>
+                  <td>
+                    <span class="offer-status active">
+                      <span class="status-dot active"></span>
+                      فعال
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a class="row-actions-item" href="offer-details.html">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="confirmToggleStatus('Cashback 15%', this)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                          تعطيل
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="confirmDelete('Cashback 15%')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-status="active">
+                  <td class="latin-nums text-center">3</td>
+                  <td class="font-medium">خصم 20% على الكتب</td>
+                  <td>مكتبة جرير</td>
+                  <td>سابك</td>
+                  <td><span class="type-badge discount">خصم</span></td>
+                  <td class="latin-nums">20%</td>
+                  <td>
+                    <span class="offer-status active">
+                      <span class="status-dot active"></span>
+                      فعال
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a class="row-actions-item" href="offer-details.html">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="confirmToggleStatus('خصم 20% على الكتب', this)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                          تعطيل
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="confirmDelete('خصم 20% على الكتب')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-status="active">
+                  <td class="latin-nums text-center">4</td>
+                  <td class="font-medium">خصم 10% على البقالة</td>
+                  <td>كارفور</td>
+                  <td>شركة الكهرباء</td>
+                  <td><span class="type-badge discount">خصم</span></td>
+                  <td class="latin-nums">10%</td>
+                  <td>
+                    <span class="offer-status active">
+                      <span class="status-dot active"></span>
+                      فعال
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a class="row-actions-item" href="offer-details.html">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="confirmToggleStatus('خصم 10% على البقالة', this)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                          تعطيل
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="confirmDelete('خصم 10% على البقالة')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-status="inactive">
+                  <td class="latin-nums text-center">5</td>
+                  <td class="font-medium">خصم 15% على السفر</td>
+                  <td>المسافر</td>
+                  <td>البنك الأهلي</td>
+                  <td><span class="type-badge discount">خصم</span></td>
+                  <td class="latin-nums">15%</td>
+                  <td>
+                    <span class="offer-status inactive">
+                      <span class="status-dot inactive"></span>
+                      غير فعال
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a class="row-actions-item" href="offer-details.html">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="confirmToggleStatus('خصم 15% على السفر', this)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                          تفعيل
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="confirmDelete('خصم 15% على السفر')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          حذف
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="figma-pagination">
+            <div class="figma-pagination-size">
+              <span>عرض</span>
+              <select>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span>عنصر</span>
+            </div>
+            <span class="figma-pagination-info">
+              <span class="latin-nums">1-5</span> من <span class="latin-nums">40</span>
+            </span>
+            <div class="figma-pagination-pages">
+              <button class="figma-page-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button class="figma-page-btn active latin-nums">1</button>
+              <button class="figma-page-btn latin-nums">2</button>
+              <button class="figma-page-btn latin-nums">3</button>
+              <span style="padding:0 4px;color:#9ca3af;">...</span>
+              <button class="figma-page-btn latin-nums">9</button>
+              <button class="figma-page-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="confirm-modal-overlay" id="confirmModal">
+    <div class="confirm-modal">
+      <div class="confirm-modal-icon danger" id="confirmIcon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </div>
+      <h3 class="confirm-modal-title" id="confirmTitle">حذف العرض</h3>
+      <p class="confirm-modal-text" id="confirmText">هل أنت متأكد من حذف هذا العرض؟ لا يمكن التراجع عن هذا الإجراء.</p>
+      <div class="confirm-modal-actions">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">إلغاء</button>
+        <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirmAction()">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Row Actions Menu
+    function toggleRowActions(btn) {
+      const menu = btn.nextElementSibling;
+      const isOpen = menu.classList.contains('show');
+      closeAllMenus();
+      if (!isOpen) menu.classList.add('show');
+    }
+
+    function closeAllMenus() {
+      document.querySelectorAll('.row-actions-menu.show').forEach(m => m.classList.remove('show'));
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.row-actions')) closeAllMenus();
+    });
+
+    // Filter by status
+    function filterOffers(status, btn) {
+      document.querySelectorAll('.figma-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      const rows = document.querySelectorAll('#offersTable tbody tr');
+      rows.forEach(row => {
+        if (status === 'all') {
+          row.style.display = '';
+        } else {
+          row.style.display = row.dataset.status === status ? '' : 'none';
+        }
+      });
+    }
+
+    // Search
+    function searchOffers() {
+      const query = document.getElementById('offerSearch').value.trim().toLowerCase();
+      const rows = document.querySelectorAll('#offersTable tbody tr');
+      rows.forEach(row => {
+        const name = row.cells[2].textContent.toLowerCase();
+        const store = row.cells[3].textContent.toLowerCase();
+        const company = row.cells[4].textContent.toLowerCase();
+        row.style.display = (name.includes(query) || store.includes(query) || company.includes(query)) ? '' : 'none';
+      });
+    }
+
+    // Confirmation Modal
+    let pendingAction = null;
+
+    function confirmDelete(offerName) {
+      closeAllMenus();
+      document.getElementById('confirmIcon').className = 'confirm-modal-icon danger';
+      document.getElementById('confirmIcon').innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+      document.getElementById('confirmTitle').textContent = 'حذف العرض';
+      document.getElementById('confirmText').textContent = 'هل أنت متأكد من حذف "' + offerName + '"؟ لا يمكن التراجع عن هذا الإجراء.';
+      document.getElementById('confirmBtn').textContent = 'حذف';
+      document.getElementById('confirmBtn').className = 'btn btn-danger';
+      pendingAction = { type: 'delete', name: offerName };
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function confirmToggleStatus(offerName, btn) {
+      closeAllMenus();
+      const row = btn.closest('tr');
+      const isActive = row.dataset.status === 'active';
+
+      document.getElementById('confirmIcon').className = 'confirm-modal-icon warning';
+      document.getElementById('confirmIcon').innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>';
+
+      if (isActive) {
+        document.getElementById('confirmTitle').textContent = 'تعطيل العرض';
+        document.getElementById('confirmText').textContent = 'هل أنت متأكد من تعطيل "' + offerName + '"؟ لن يظهر العرض للموظفين.';
+        document.getElementById('confirmBtn').textContent = 'تعطيل';
+        document.getElementById('confirmBtn').className = 'btn btn-warning';
+      } else {
+        document.getElementById('confirmTitle').textContent = 'تفعيل العرض';
+        document.getElementById('confirmText').textContent = 'هل أنت متأكد من تفعيل "' + offerName + '"؟ سيظهر العرض للموظفين.';
+        document.getElementById('confirmBtn').textContent = 'تفعيل';
+        document.getElementById('confirmBtn').className = 'btn btn-primary';
+      }
+
+      pendingAction = { type: 'toggle', name: offerName, row: row, isActive: isActive };
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function executeConfirmAction() {
+      if (!pendingAction) return;
+
+      if (pendingAction.type && pendingAction.type.startsWith('bulk-')) {
+        const action = pendingAction.type.replace('bulk-', '');
+        const labels = { enable: 'تفعيل', disable: 'تعطيل', delete: 'حذف' };
+        showToast('تم ' + labels[action] + ' ' + pendingAction.count + ' عرض بنجاح', 'success');
+        deselectAll();
+        closeConfirmModal();
+        return;
+      }
+
+      if (pendingAction.type === 'delete') {
+        showToast('تم حذف العرض "' + pendingAction.name + '" بنجاح', 'success');
+      } else if (pendingAction.type === 'toggle') {
+        const row = pendingAction.row;
+        const statusCell = row.querySelector('.offer-status');
+        const statusDot = row.querySelector('.status-dot');
+
+        if (pendingAction.isActive) {
+          row.dataset.status = 'inactive';
+          statusCell.className = 'offer-status inactive';
+          statusCell.innerHTML = '<span class="status-dot inactive"></span>غير فعال';
+          showToast('تم تعطيل العرض "' + pendingAction.name + '"', 'success');
+        } else {
+          row.dataset.status = 'active';
+          statusCell.className = 'offer-status active';
+          statusCell.innerHTML = '<span class="status-dot active"></span>فعال';
+          showToast('تم تفعيل العرض "' + pendingAction.name + '"', 'success');
+        }
+      }
+
+      closeConfirmModal();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+      pendingAction = null;
+    }
+
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+      if (e.target === this) closeConfirmModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeConfirmModal();
+    });
+
+    // ── Select All / Bulk Actions ──
+    function toggleSelectAll(header) {
+      const checkboxes = document.querySelectorAll('.row-checkbox');
+      checkboxes.forEach(cb => { cb.checked = header.checked; });
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const checkboxes = document.querySelectorAll('.row-checkbox');
+      const checked = document.querySelectorAll('.row-checkbox:checked');
+      const bar = document.getElementById('bulkBar');
+      const count = document.getElementById('bulkCount');
+      const selectAll = document.getElementById('selectAll');
+
+      count.textContent = checked.length;
+      bar.classList.toggle('show', checked.length > 0);
+      selectAll.checked = checked.length === checkboxes.length && checkboxes.length > 0;
+      selectAll.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+    }
+
+    function deselectAll() {
+      document.querySelectorAll('.row-checkbox').forEach(cb => { cb.checked = false; });
+      document.getElementById('selectAll').checked = false;
+      updateBulkBar();
+    }
+
+    function bulkAction(action) {
+      const checked = document.querySelectorAll('.row-checkbox:checked');
+      const count = checked.length;
+      if (count === 0) return;
+
+      closeAllMenus();
+      const labels = { enable: 'تفعيل', disable: 'تعطيل', delete: 'حذف' };
+      const colors = { enable: 'warning', disable: 'warning', delete: 'danger' };
+
+      document.getElementById('confirmIcon').className = 'confirm-modal-icon ' + colors[action];
+
+      if (action === 'delete') {
+        document.getElementById('confirmIcon').innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+        document.getElementById('confirmBtn').className = 'btn btn-danger';
+      } else {
+        document.getElementById('confirmIcon').innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>';
+        document.getElementById('confirmBtn').className = action === 'enable' ? 'btn btn-primary' : 'btn btn-warning';
+      }
+
+      document.getElementById('confirmTitle').textContent = labels[action] + ' ' + count + ' عرض';
+      document.getElementById('confirmText').textContent = 'هل أنت متأكد من ' + labels[action] + ' ' + count + ' عرض محدد؟';
+      document.getElementById('confirmBtn').textContent = labels[action];
+
+      pendingAction = { type: 'bulk-' + action, count: count };
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    // ── Export ──
+    function exportOffers() {
+      showToast('جارٍ تصدير البيانات...', 'success');
+      setTimeout(() => {
+        showToast('تم تصدير 40 عرض بنجاح كملف Excel', 'success');
+      }, 1500);
+    }
+  </script>
+</body>
+</html>

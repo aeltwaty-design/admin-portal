@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مديري حسابات العملاء - ولاء بلس</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+/* ── Figma Design Tokens ── */
+:root {
+  --font-family: 'FF Shamel Unique', sans-serif;
+  --figma-border-subtle: #f1f3f9;
+  --figma-text-primary: #282b35;
+  --figma-text-secondary: #40444c;
+  --figma-bg-purple: #eeedf7;
+  --figma-bg-yellow: #fff9eb;
+  --figma-bg-teal: #e6faf7;
+  --figma-bg-blue: #e7f6f8;
+  --figma-accent: #00ce8b;
+}
+
+/* ── Input focus override (selection color #00CE8B) ── */
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #00CE8B !important;
+  box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+  outline: none !important;
+}
+
+/* ── Page Header (Figma) ── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-header-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--figma-text-primary);
+}
+.page-header-desc {
+  font-size: 14px;
+  color: var(--figma-text-secondary);
+  margin-top: 4px;
+}
+.figma-cta-group {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.figma-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+  border: none;
+}
+.figma-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.figma-btn-primary {
+  background: var(--figma-accent);
+  color: white;
+}
+.figma-btn-primary:hover {
+  background: #00b87a;
+}
+.figma-btn-outline {
+  background: white;
+  color: #111317;
+  border: 1px solid #e2e6ee;
+}
+.figma-btn-outline:hover {
+  background: #fafbfc;
+  border-color: #d1d5db;
+}
+
+/* ── Modal/Drawer footer btn → figma-btn style ── */
+.modal-footer .btn,
+.drawer-footer .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.modal-footer .btn-primary,
+.drawer-footer .btn-primary {
+  background: #00CE8B !important;
+  color: white !important;
+  border: none !important;
+}
+.modal-footer .btn-primary:hover,
+.drawer-footer .btn-primary:hover {
+  background: #00b87a !important;
+}
+.modal-footer .btn-outline,
+.drawer-footer .btn-outline {
+  background: white !important;
+  color: #111317 !important;
+  border: 1px solid #e2e6ee !important;
+}
+.modal-footer .btn-outline:hover,
+.drawer-footer .btn-outline:hover {
+  background: #fafbfc !important;
+  border-color: #d1d5db !important;
+}
+
+/* ── Figma Stats ── */
+.figma-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.figma-stat-card {
+  background: white;
+  border: 1px solid var(--figma-border-subtle);
+  border-radius: 16px;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 16px;
+}
+.figma-stat-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1;
+}
+.figma-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--figma-text-primary);
+  line-height: 1.4;
+}
+.figma-stat-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--figma-text-primary);
+  line-height: 1.5;
+}
+.figma-stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.figma-stat-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ── Figma Table ── */
+.figma-table-card {
+  background: white;
+  border: 1px solid var(--figma-border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.figma-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  gap: 12px;
+}
+.figma-table-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fafbfc;
+  border: 1px solid var(--figma-border-subtle);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 280px;
+}
+.figma-table-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  width: 100%;
+  font-family: inherit;
+}
+.figma-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.figma-table th {
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--figma-text-secondary);
+  background: #fafbfc;
+  border-bottom: 1px solid var(--figma-border-subtle);
+  text-align: right;
+  white-space: nowrap;
+}
+.figma-table td {
+  padding: 20px;
+  font-size: 14px;
+  color: var(--figma-text-primary);
+  border-bottom: 1px solid var(--figma-border-subtle);
+  vertical-align: middle;
+}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-header-title">مديري حسابات العملاء</div>
+            <div class="page-header-desc">إدارة مديري حسابات العملاء</div>
+          </div>
+          <div class="figma-cta-group">
+            <button class="figma-btn figma-btn-primary" onclick="openDrawer('addManagerDrawer')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              إضافة مدير حساب
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="figma-stats-row">
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">8</div>
+              <div class="figma-stat-label">إجمالي المديرين</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-teal); color: #0d9488;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">156</div>
+              <div class="figma-stat-label">الشركات المُدارة</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-purple); color: #7c3aed;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">19.5</div>
+              <div class="figma-stat-label">متوسط الشركات/مدير</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-yellow); color: #d97706;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m19 9-5 5-4-4-3 3"/><path d="M3 3v18h18"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Managers Table -->
+        <div class="figma-table-card">
+          <div class="figma-table-toolbar">
+            <h3 style="font-size:16px;font-weight:600;color:var(--figma-text-primary);margin:0;">قائمة مديري الحسابات</h3>
+            <div class="figma-table-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" placeholder="بحث...">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="figma-table">
+              <thead>
+                <tr>
+                  <th>مدير الحساب</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>الجوال</th>
+                  <th>عدد الشركات</th>
+                  <th>عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-id="1" data-name="عبدالله محمد" data-email="abdullah@walaplus.com" data-phone="+966501112222">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #DCFCE7; color: #16A34A;">ع</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">عبدالله محمد</div>
+                        <div class="table-user-email">مدير حسابات أول</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">abdullah@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 111 2222</td>
+                  <td>
+                    <span class="latin-nums font-semibold">32</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-id="2" data-name="نورة السعيد" data-email="noura@walaplus.com" data-phone="+966503334444">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #DBEAFE; color: #2563EB;">ن</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">نورة السعيد</div>
+                        <div class="table-user-email">مدير حسابات</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">noura@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 333 4444</td>
+                  <td>
+                    <span class="latin-nums font-semibold">28</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-id="3" data-name="فهد العتيبي" data-email="fahad@walaplus.com" data-phone="+966505556666">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #F3E8FF; color: #9333EA;">ف</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">فهد العتيبي</div>
+                        <div class="table-user-email">مدير حسابات</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">fahad@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 555 6666</td>
+                  <td>
+                    <span class="latin-nums font-semibold">24</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-id="4" data-name="سلمان الحربي" data-email="salman@walaplus.com" data-phone="+966507778888">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #FEF3C7; color: #D97706;">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سلمان الحربي</div>
+                        <div class="table-user-email">مدير حسابات</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">salman@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 777 8888</td>
+                  <td>
+                    <span class="latin-nums font-semibold">22</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-id="5" data-name="هند الشمري" data-email="hind@walaplus.com" data-phone="+966509990000">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #FCE7F3; color: #DB2777;">ه</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">هند الشمري</div>
+                        <div class="table-user-email">مدير حسابات</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">hind@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 999 0000</td>
+                  <td>
+                    <span class="latin-nums font-semibold">20</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr data-id="6" data-name="محمد القحطاني" data-email="mqahtani@walaplus.com" data-phone="+966501239876">
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #E0E7FF; color: #4F46E5;">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">محمد القحطاني</div>
+                        <div class="table-user-email">مدير حسابات</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">mqahtani@walaplus.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 123 9876</td>
+                  <td>
+                    <span class="latin-nums font-semibold">18</span>
+                    <span class="text-gray-500 text-sm">شركة</span>
+                  </td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item" onclick="viewManagerDetails(this)">عرض التفاصيل</button>
+                        <button class="dropdown-item" onclick="editManager(this)">تعديل</button>
+                        <button class="dropdown-item danger" onclick="deleteManager(this)">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Manager Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer" id="addManagerDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title" id="drawerTitle">إضافة مدير حساب جديد</h3>
+      <button class="drawer-close" onclick="closeDrawer('addManagerDrawer')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <form id="addManagerForm">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل <span class="text-red-500">*</span></label>
+          <input type="text" class="form-input" id="managerName" placeholder="أدخل الاسم الكامل" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
+          <input type="email" class="form-input" id="managerEmail" placeholder="example@walaplus.com" dir="ltr" required>
+          <span class="text-xs text-red-500 hidden" id="emailError">البريد الإلكتروني مستخدم مسبقاً</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال <span class="text-red-500">*</span></label>
+          <input type="tel" class="form-input latin-nums" id="managerPhone" placeholder="05XXXXXXXX" dir="ltr" required>
+          <span class="text-xs text-red-500 hidden" id="phoneError">رقم الجوال غير صحيح</span>
+        </div>
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-primary w-full" id="drawerSubmitBtn" onclick="submitManagerForm()">حفظ</button>
+      <button class="btn btn-outline w-full" onclick="closeDrawer('addManagerDrawer')">إلغاء</button>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <style>
+    .hidden {
+      display: none !important;
+    }
+  </style>
+  <script>
+    // Track edit mode
+    let isEditMode = false;
+    let editingManagerId = null;
+    let editingOriginalEmail = null;
+
+    // Drawer Functions
+    function openDrawer(drawerId) {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById(drawerId);
+      
+      if (backdrop) backdrop.classList.add('open');
+      if (drawer) drawer.classList.add('open');
+      
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer(drawerId) {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById(drawerId);
+      
+      if (backdrop) backdrop.classList.remove('open');
+      if (drawer) drawer.classList.remove('open');
+      
+      document.body.style.overflow = '';
+      resetForm();
+    }
+
+    // Toast Function
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#00CE8B';
+      if (type === 'error') toast.style.background = '#ef4444';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Email validation (simulated unique check)
+    const existingEmails = ['admin@walaplus.com', 'manager@walaplus.com'];
+    
+    function validateEmail(email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
+
+    function isEmailUnique(email) {
+      return !existingEmails.includes(email.toLowerCase());
+    }
+
+    // Phone validation (Saudi format)
+    function validatePhone(phone) {
+      const phoneRegex = /^(05\d{8}|5\d{8}|\+9665\d{8})$/;
+      return phoneRegex.test(phone.replace(/\s/g, ''));
+    }
+
+    // View Manager Details
+    function viewManagerDetails(btn) {
+      const row = btn.closest('tr');
+      const id = row.dataset.id;
+      window.location.href = `account-manager-details.html?id=${id}`;
+    }
+
+    // Delete Manager
+    function deleteManager(btn) {
+      const row = btn.closest('tr');
+      const name = row.dataset.name;
+      if (confirm(`هل أنت متأكد من حذف مدير الحساب "${name}"؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+        row.remove();
+        showToast('تم حذف مدير الحساب بنجاح', 'success');
+      }
+    }
+
+    // Edit Manager
+    function editManager(btn) {
+      const row = btn.closest('tr');
+      const id = row.dataset.id;
+      const name = row.dataset.name;
+      const email = row.dataset.email;
+      const phone = row.dataset.phone;
+
+      isEditMode = true;
+      editingManagerId = id;
+      editingOriginalEmail = email;
+
+      document.getElementById('drawerTitle').textContent = 'تعديل مدير الحساب';
+      document.getElementById('drawerSubmitBtn').textContent = 'تحديث';
+      document.getElementById('managerName').value = name;
+      document.getElementById('managerEmail').value = email;
+      document.getElementById('managerPhone').value = phone;
+
+      openDrawer('addManagerDrawer');
+    }
+
+    // Form Submission
+    function submitManagerForm() {
+      const name = document.getElementById('managerName').value.trim();
+      const email = document.getElementById('managerEmail').value.trim();
+      const phone = document.getElementById('managerPhone').value.trim();
+      
+      let isValid = true;
+      
+      // Validate name
+      if (!name) {
+        showToast('يجب إدخال الاسم الكامل', 'error');
+        isValid = false;
+      }
+      
+      // Validate email
+      if (!email || !validateEmail(email)) {
+        document.getElementById('emailError').textContent = 'صيغة البريد الإلكتروني غير صحيحة';
+        document.getElementById('emailError').classList.remove('hidden');
+        isValid = false;
+      } else if (isEditMode && email.toLowerCase() === editingOriginalEmail.toLowerCase()) {
+        document.getElementById('emailError').classList.add('hidden');
+      } else if (!isEmailUnique(email)) {
+        document.getElementById('emailError').textContent = 'البريد الإلكتروني مستخدم مسبقاً';
+        document.getElementById('emailError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('emailError').classList.add('hidden');
+      }
+      
+      // Validate phone
+      if (!phone || !validatePhone(phone)) {
+        document.getElementById('phoneError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('phoneError').classList.add('hidden');
+      }
+      
+      if (isValid) {
+        if (isEditMode) {
+          // Update the table row
+          const row = document.querySelector(`tr[data-id="${editingManagerId}"]`);
+          if (row) {
+            row.dataset.name = name;
+            row.dataset.email = email;
+            row.dataset.phone = phone;
+            row.querySelector('.table-user-name').textContent = name;
+            row.querySelectorAll('td')[1].textContent = email;
+            row.querySelectorAll('td')[1].classList.add('latin-nums');
+            row.querySelectorAll('td')[2].textContent = phone;
+            row.querySelectorAll('td')[2].classList.add('latin-nums');
+            row.querySelectorAll('td')[2].setAttribute('dir', 'ltr');
+          }
+          closeDrawer('addManagerDrawer');
+          showToast('تم تحديث بيانات مدير الحساب بنجاح', 'success');
+        } else {
+          closeDrawer('addManagerDrawer');
+          showToast('تم إضافة مدير الحساب بنجاح', 'success');
+          existingEmails.push(email.toLowerCase());
+        }
+      }
+    }
+
+    // Reset Form
+    function resetForm() {
+      document.getElementById('addManagerForm').reset();
+      document.getElementById('emailError').classList.add('hidden');
+      document.getElementById('phoneError').classList.add('hidden');
+      document.getElementById('drawerTitle').textContent = 'إضافة مدير حساب جديد';
+      document.getElementById('drawerSubmitBtn').textContent = 'حفظ';
+      isEditMode = false;
+      editingManagerId = null;
+      editingOriginalEmail = null;
+    }
+  </script>
+</body>
+</html>
+

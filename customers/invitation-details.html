@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الدعوة - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Modal/Drawer footer btn → figma-btn style ── */
+    .modal-footer .btn,
+    .drawer-footer .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .modal-footer .btn-primary,
+    .drawer-footer .btn-primary {
+      background: #00CE8B !important;
+      color: white !important;
+      border: none !important;
+    }
+    .modal-footer .btn-primary:hover,
+    .drawer-footer .btn-primary:hover {
+      background: #00b87a !important;
+    }
+    .modal-footer .btn-outline,
+    .drawer-footer .btn-outline {
+      background: white !important;
+      color: #111317 !important;
+      border: 1px solid #e2e6ee !important;
+    }
+    .modal-footer .btn-outline:hover,
+    .drawer-footer .btn-outline:hover {
+      background: #fafbfc !important;
+      border-color: #d1d5db !important;
+    }
+
+    .figma-btn-danger {
+      background: white;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .figma-btn-danger:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+    .figma-btn-warning {
+      background: white;
+      color: #d97706;
+      border: 1px solid #fde68a;
+    }
+    .figma-btn-warning:hover {
+      background: #fffbeb;
+      border-color: #d97706;
+    }
+
+    /* Back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6b7280;
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s;
+      margin-bottom: 16px;
+    }
+    .back-link:hover { color: #374151; }
+    .back-link svg { width: 16px; height: 16px; }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb a {
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .breadcrumb a:hover { color: #00CE8B; }
+    .breadcrumb .separator {
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+    }
+    .breadcrumb .current {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    /* Two column layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Detail card */
+    .detail-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .detail-card:last-child { margin-bottom: 0; }
+
+    /* Invitation header */
+    .inv-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .inv-header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .inv-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .inv-icon.pending {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+    .inv-icon.accepted {
+      background: linear-gradient(135deg, #00CE8B 0%, #00a86f 100%);
+      color: white;
+    }
+    .inv-icon.expired {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+    .inv-icon svg { width: 26px; height: 26px; }
+    .inv-info h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .inv-subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-badge.pending {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    .status-badge.accepted {
+      background: #cef5e6;
+      color: #00a86f;
+    }
+    .status-badge.expired {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .status-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Section header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .section-header svg {
+      width: 18px;
+      height: 18px;
+      color: #00CE8B;
+    }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      min-width: 120px;
+      flex-shrink: 0;
+    }
+    .info-row-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+      text-align: start;
+    }
+    .info-row-value.muted {
+      color: #9ca3af;
+    }
+
+    /* Method badge */
+    .method-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    .method-badge svg { width: 12px; height: 12px; }
+
+    /* Status text */
+    .status-text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-text.pending { color: #d97706; }
+    .status-text.accepted { color: #00a86f; }
+    .status-text.expired { color: #dc2626; }
+
+    /* Sidebar cards */
+    .sidebar-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .sidebar-card:last-child { margin-bottom: 0; }
+    .sidebar-card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-card-title svg {
+      width: 18px;
+      height: 18px;
+      color: #00CE8B;
+    }
+
+    /* Action buttons */
+    .action-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+    .action-btn:last-child { margin-bottom: 0; }
+    .action-btn svg { width: 16px; height: 16px; }
+    .action-btn.resend {
+      background: white;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .action-btn.resend:hover {
+      background: #e6faf5;
+      border-color: #b3f0db;
+      color: #00a86f;
+    }
+    .action-btn.cancel {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .action-btn.cancel:hover {
+      background: #fee2e2;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding: 0;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 14px;
+      position: relative;
+      padding-bottom: 24px;
+    }
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      right: 13px;
+      top: 28px;
+      bottom: 0;
+      width: 2px;
+      background: #e5e7eb;
+    }
+    .timeline-item:last-child::before {
+      display: none;
+    }
+    .timeline-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .timeline-dot svg { width: 14px; height: 14px; }
+    .timeline-dot.completed {
+      background: #cef5e6;
+      color: #00a86f;
+    }
+    .timeline-dot.current {
+      background: #fef3c7;
+      color: #d97706;
+    }
+    .timeline-dot.pending-step {
+      background: #f3f4f6;
+      color: #9ca3af;
+    }
+    .timeline-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .timeline-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+    .timeline-desc {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    /* Confirm modal */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.4);
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-overlay.show { display: flex; }
+    .confirm-box {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+    .confirm-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fef2f2;
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .confirm-icon svg { width: 28px; height: 28px; }
+    .confirm-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .confirm-text {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .confirm-actions .btn {
+      min-width: 100px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-success {
+      background: #065f46;
+      color: white;
+    }
+    .toast-error {
+      background: #991b1b;
+      color: white;
+    }
+    .toast svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    /* Section divider */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--figma-border-subtle);
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-content">
+      <header class="header"></header>
+      <div class="page-content">
+
+        <!-- Back link -->
+        <a href="company-details.html" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          العودة للدعوات
+        </a>
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a href="../index.html">Dashboard</a>
+          <span class="separator"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          <a href="companies.html">الشركات</a>
+          <span class="separator"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          <a href="company-details.html">شركة المياه الوطنية</a>
+          <span class="separator"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          <span>الدعوات</span>
+          <span class="separator"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span>
+          <span class="current latin-nums">INV-2026-001</span>
+        </div>
+
+        <!-- Two-column grid -->
+        <div class="detail-grid">
+
+          <!-- ═══ LEFT COLUMN ═══ -->
+          <div>
+            <!-- Invitation Header Card -->
+            <div class="detail-card">
+              <div class="inv-header">
+                <div class="inv-header-right">
+                  <div class="inv-icon pending" id="invIcon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </div>
+                  <div>
+                    <h1 class="latin-nums">INV-2026-001</h1>
+                    <p class="inv-subtitle">تم الإرسال في <span class="latin-nums">15</span> يناير <span class="latin-nums">2026</span> الساعة <span class="latin-nums">10:30</span> صباحاً</p>
+                    <span class="status-badge pending" id="statusBadge">
+                      <span class="status-badge-dot"></span>
+                      معلقة
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Invitation Details Section -->
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                تفاصيل الدعوة
+              </div>
+
+              <div class="info-row">
+                <span class="info-row-label">معرف الدعوة</span>
+                <span class="info-row-value latin-nums">INV-2026-001</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">طريقة الإرسال</span>
+                <span class="info-row-value">
+                  <span class="method-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    Email
+                  </span>
+                </span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">أرسلت إلى</span>
+                <span class="info-row-value latin-nums" dir="ltr">fatima.alsaud@aramco.com</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">أرسلت بواسطة</span>
+                <span class="info-row-value">أحمد محمد</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">تاريخ الإرسال</span>
+                <span class="info-row-value"><span class="latin-nums">15</span> يناير <span class="latin-nums">2026</span> الساعة <span class="latin-nums">10:30</span> صباحاً</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">تاريخ الانتهاء</span>
+                <span class="info-row-value"><span class="latin-nums">22</span> يناير <span class="latin-nums">2026</span></span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">الحالة</span>
+                <span class="info-row-value"><span class="status-text pending">معلقة</span></span>
+              </div>
+
+              <hr class="section-divider">
+
+              <!-- Invitee Information Section -->
+              <div class="section-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                معلومات المدعو
+              </div>
+
+              <div class="info-row">
+                <span class="info-row-label">أرسلت إلى</span>
+                <span class="info-row-value latin-nums" dir="ltr">fatima.alsaud@aramco.com</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">الاسم الكامل</span>
+                <span class="info-row-value muted">—</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">رقم الجوال</span>
+                <span class="info-row-value muted">—</span>
+              </div>
+              <div class="info-row">
+                <span class="info-row-label">القسم</span>
+                <span class="info-row-value muted">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ RIGHT COLUMN ═══ -->
+          <div>
+            <!-- Actions Card -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                الإجراءات
+              </div>
+              <button class="action-btn resend" onclick="resendInvitation()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38"/></svg>
+                إعادة إرسال الدعوة
+              </button>
+              <button class="action-btn cancel" onclick="cancelInvitation()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                إلغاء الدعوة
+              </button>
+            </div>
+
+            <!-- Timeline Card -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                المخطط الزمني
+              </div>
+              <div class="timeline">
+                <!-- Step 1: Created - Completed -->
+                <div class="timeline-item">
+                  <div class="timeline-dot completed">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">إنشاء الدعوة</div>
+                    <div class="timeline-desc latin-nums">Jan 15, 2026 10:30 AM</div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Email Sent - Completed -->
+                <div class="timeline-item">
+                  <div class="timeline-dot completed">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">تم إرسال البريد</div>
+                    <div class="timeline-desc latin-nums">Jan 15, 2026 10:31 AM</div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Awaiting Response - Current -->
+                <div class="timeline-item">
+                  <div class="timeline-dot current">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">بانتظار الاستجابة</div>
+                    <div class="timeline-desc">Employee has not yet accepted</div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Account Activation - Pending -->
+                <div class="timeline-item">
+                  <div class="timeline-dot pending-step">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/></svg>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-title" style="color: #9ca3af;">تفعيل الحساب</div>
+                    <div class="timeline-desc">Pending acceptance</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="confirm-overlay" id="confirmModal">
+    <div class="confirm-box">
+      <div class="confirm-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+      </div>
+      <h3 class="confirm-title">إلغاء الدعوة</h3>
+      <p class="confirm-text">هل أنت متأكد من إلغاء هذه الدعوة؟ لن يتمكن المدعو من قبول الدعوة بعد الإلغاء.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-outline" onclick="closeModal()">تراجع</button>
+        <button class="btn btn-danger" onclick="confirmCancel()">إلغاء الدعوة</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    /* ── Resend Invitation ── */
+    function resendInvitation() {
+      showToast('تم إعادة إرسال الدعوة بنجاح', 'success');
+    }
+
+    /* ── Cancel Invitation ── */
+    function cancelInvitation() {
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function confirmCancel() {
+      closeModal();
+      showToast('تم إلغاء الدعوة بنجاح', 'success');
+      setTimeout(function() {
+        window.location.href = 'company-details.html';
+      }, 600);
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    /* ── Toast ── */
+    function showToast(message, type) {
+      var toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      var icon = '';
+      if (type === 'success') {
+        icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      } else if (type === 'error') {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>';
+      } else {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      }
+      toast.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + icon + '</svg><span>' + message + '</span>';
+      document.body.appendChild(toast);
+      setTimeout(function() { toast.classList.add('show'); }, 10);
+      setTimeout(function() {
+        toast.classList.remove('show');
+        setTimeout(function() { toast.remove(); }, 300);
+      }, 3000);
+    }
+
+    /* ── Close on ESC / overlay click ── */
+    document.getElementById('confirmModal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>

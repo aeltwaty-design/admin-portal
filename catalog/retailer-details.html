@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل التاجر - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #6b7280;
+      font-size: 14px;
+      text-decoration: none;
+      margin-bottom: 16px;
+      transition: color 0.2s;
+    }
+    .back-link:hover {
+      color: #2563eb;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a {
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .breadcrumb a:hover {
+      color: #2563eb;
+    }
+    .breadcrumb svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.5;
+    }
+    .retailer-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    .retailer-logo-lg {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+    }
+    .retailer-info h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .retailer-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .retailer-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .retailer-actions {
+      margin-right: auto;
+      display: flex;
+      gap: 12px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .status-badge.active {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .status-badge.inactive {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .type-badge.offer {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .type-badge.online {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .type-badge.offline {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .status-toggle.active {
+      background: #22c55e;
+    }
+    .status-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .status-toggle.active::after {
+      left: 22px;
+    }
+    .store-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #6b7280;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid #e5e7eb;
+      background: white;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .filter-tab:hover {
+      background: #f9fafb;
+    }
+    .filter-tab.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .parent-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: #64748b;
+    }
+    .parent-info a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .parent-info a:hover {
+      text-decoration: underline;
+    }
+    .location-text {
+      font-size: 13px;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a href="corporates.html">الكوربريت</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          <a href="corporate-details.html">ستاربكس</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          <span>ستاربكس كوفي</span>
+        </div>
+
+        <!-- Retailer Header -->
+        <div class="retailer-header">
+          <div class="retailer-logo-lg" style="background: linear-gradient(135deg, #036635, #00704A);">S</div>
+          <div class="retailer-info">
+            <h1>ستاربكس كوفي</h1>
+            <div class="retailer-meta">
+              <span class="latin-nums">Starbucks Coffee</span>
+              <span>•</span>
+              <span class="type-badge offer">عروض</span>
+              <span>•</span>
+              <span class="status-badge active">
+                <span class="status-dot"></span>
+                نشط
+              </span>
+            </div>
+          </div>
+          <div class="retailer-actions">
+            <div class="text-sm text-gray-500" style="display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.24 7.76-2.83 2.83"/><path d="M20 12h-4"/><path d="m16.24 16.24-2.83-2.83"/><path d="M12 20v-4"/><path d="m7.76 16.24 2.83-2.83"/><path d="M4 12h4"/><path d="m7.76 7.76 2.83 2.83"/></svg>
+              متزامن من Seller Center
+            </div>
+          </div>
+        </div>
+
+        <!-- Parent Info -->
+        <div class="parent-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+          تابع للكوربريت: <a href="corporate-details.html">ستاربكس</a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid gap-4 mb-6" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">15</div>
+              <div class="stats-card-label">إجمالي المتاجر</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">12</div>
+              <div class="stats-card-label">نشطة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">3</div>
+              <div class="stats-card-label">أونلاين</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">12</div>
+              <div class="stats-card-label">متجر فعلي</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stores Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">المتاجر</h3>
+            <div class="flex items-center gap-4">
+              <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">الكل</button>
+                <button class="filter-tab" data-filter="online">أونلاين</button>
+                <button class="filter-tab" data-filter="offline">متجر فعلي</button>
+              </div>
+              <div class="header-search" style="width: 250px;">
+                <input type="text" class="header-search-input" placeholder="بحث...">
+                <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>المتجر</th>
+                  <th>النوع</th>
+                  <th>الموقع</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="store-logo" style="background: #036635; color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                      </div>
+                      <div>
+                        <div class="font-medium">الموقع الإلكتروني</div>
+                        <div class="text-sm text-gray-500 latin-nums">starbucks.sa</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="type-badge online">أونلاين</span></td>
+                  <td>
+                    <div class="location-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+                      عبر الإنترنت
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="store-logo" style="background: #036635; color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      </div>
+                      <div>
+                        <div class="font-medium">ستاربكس - الرياض بارك</div>
+                        <div class="text-sm text-gray-500">طريق الملك فهد</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="type-badge offline">متجر فعلي</span></td>
+                  <td>
+                    <div class="location-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      الرياض، السعودية
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="store-logo" style="background: #036635; color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      </div>
+                      <div>
+                        <div class="font-medium">ستاربكس - رد سي مول</div>
+                        <div class="text-sm text-gray-500">شارع الأمير سلطان</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="type-badge offline">متجر فعلي</span></td>
+                  <td>
+                    <div class="location-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      جدة، السعودية
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="store-logo" style="background: #036635; color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      </div>
+                      <div>
+                        <div class="font-medium">ستاربكس - الظهران مول</div>
+                        <div class="text-sm text-gray-500">شارع الأمير محمد</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="type-badge offline">متجر فعلي</span></td>
+                  <td>
+                    <div class="location-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      الدمام، السعودية
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-toggle" onclick="toggleStatus(this)"></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="store-logo" style="background: #036635; color: white;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                      </div>
+                      <div>
+                        <div class="font-medium">تطبيق ستاربكس</div>
+                        <div class="text-sm text-gray-500 latin-nums">iOS & Android</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="type-badge online">أونلاين</span></td>
+                  <td>
+                    <div class="location-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+                      عبر التطبيق
+                    </div>
+                  </td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="card-footer">
+            <div class="pagination">
+              <span class="pagination-info">عرض <span class="latin-nums">1-5</span> من <span class="latin-nums">15</span></span>
+              <div class="pagination-pages">
+                <button class="pagination-btn" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <button class="pagination-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Toggle status
+    function toggleStatus(element) {
+      element.classList.toggle('active');
+      const isActive = element.classList.contains('active');
+      showToast(isActive ? 'تم تفعيل المتجر' : 'تم تعطيل المتجر', isActive ? 'success' : 'warning');
+    }
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        // Filter logic would go here
+      });
+    });
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        padding: 14px 20px;
+        background: ${type === 'success' ? '#22c55e' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+        color: white;
+        border-radius: 10px;
+        font-weight: 500;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Add animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(-100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(-100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
+

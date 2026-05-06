@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإشعارات - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">إعدادات الإشعارات</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة إشعارات النظام والتنبيهات</p>
+          </div>
+          <button class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            إرسال إشعار
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Notification Settings -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">إعدادات الإشعارات</h3>
+            </div>
+            <div class="card-body space-y-4">
+              <div class="flex items-center justify-between p-4 border rounded-xl">
+                <div>
+                  <div class="font-medium">إشعارات البريد الإلكتروني</div>
+                  <div class="text-sm text-gray-500">استلام الإشعارات عبر البريد</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="flex items-center justify-between p-4 border rounded-xl">
+                <div>
+                  <div class="font-medium">إشعارات المتصفح</div>
+                  <div class="text-sm text-gray-500">إظهار الإشعارات في المتصفح</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="flex items-center justify-between p-4 border rounded-xl">
+                <div>
+                  <div class="font-medium">إشعارات الطلبات الجديدة</div>
+                  <div class="text-sm text-gray-500">تنبيه عند وجود طلبات جديدة</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="flex items-center justify-between p-4 border rounded-xl">
+                <div>
+                  <div class="font-medium">تقارير يومية</div>
+                  <div class="text-sm text-gray-500">استلام ملخص يومي</div>
+                </div>
+                <label class="toggle">
+                  <input type="checkbox">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Notifications -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">آخر الإشعارات</h3>
+              <button class="btn btn-ghost btn-sm">تحديد الكل كمقروء</button>
+            </div>
+            <div class="card-body space-y-3">
+              <div class="flex items-start gap-3 p-3 bg-blue-50 rounded-xl">
+                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium">طلب انضمام جديد</div>
+                  <div class="text-xs text-gray-500">شركة الاتصالات تطلب الانضمام</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">منذ 10 دقائق</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">
+                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium">تم الموافقة على العرض</div>
+                  <div class="text-xs text-gray-500">عرض "خصم 30%" تمت الموافقة عليه</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">منذ ساعة</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">
+                <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="text-sm font-medium">تنبيه: نقاط منتهية</div>
+                  <div class="text-xs text-gray-500">5000 نقطة ستنتهي خلال 7 أيام</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">منذ 3 ساعات</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+</body>
+</html>

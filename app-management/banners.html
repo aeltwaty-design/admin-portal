@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>البانرات - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* Drawer Overlay Styles */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-overlay .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 1001;
+    }
+    .drawer-overlay.open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drawer-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .drawer-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .drawer-footer {
+      padding: 20px 24px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .drawer-section {
+      margin-bottom: 24px;
+    }
+    .drawer-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-section-title svg {
+      width: 18px;
+      height: 18px;
+      color: #6b7280;
+    }
+
+    /* Image Upload */
+    .image-upload-area {
+      border: 2px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fafafa;
+    }
+    .image-upload-area:hover {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .image-upload-area.dragover {
+      border-color: #22c55e;
+      background: #dcfce7;
+    }
+    .image-upload-area.has-image {
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .image-upload-icon {
+      width: 48px;
+      height: 48px;
+      color: #9ca3af;
+      margin: 0 auto 12px;
+    }
+    .image-upload-text {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .image-upload-hint {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .image-preview-container {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .image-preview {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .image-preview-actions {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    .image-preview-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .image-preview-btn:hover {
+      background: rgba(0, 0, 0, 0.8);
+    }
+    .image-preview-btn.danger:hover {
+      background: #dc2626;
+    }
+
+    /* Link Type Tabs */
+    .link-type-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .link-type-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      background: white;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .link-type-tab:hover {
+      border-color: #22c55e;
+    }
+    .link-type-tab.active {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #16a34a;
+    }
+
+    /* Target Selection */
+    .target-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+    .target-option:hover {
+      border-color: #22c55e;
+    }
+    .target-option.selected {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .target-option input {
+      width: 18px;
+      height: 18px;
+      accent-color: #22c55e;
+    }
+    .target-option-content {
+      flex: 1;
+    }
+    .target-option-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #111827;
+    }
+    .target-option-desc {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* Status Toggle */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 10px;
+    }
+    .status-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-icon.active {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .status-icon.inactive {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: #d1d5db;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-switch.active {
+      background: #22c55e;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-switch.active::after {
+      transform: translateX(22px);
+    }
+
+    /* Banner Card Actions */
+    .banner-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+    .banner-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateY(-2px);
+    }
+    .banner-image {
+      height: 160px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .banner-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
+    .banner-order {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 28px;
+      height: 28px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .banner-body {
+      padding: 16px;
+    }
+    .banner-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .banner-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .banner-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+    .banner-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .banner-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .banner-action-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .banner-action-btn:hover {
+      background: #f3f4f6;
+    }
+    .banner-action-btn.danger {
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .banner-action-btn.danger:hover {
+      background: #fef2f2;
+    }
+
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-tab:hover {
+      color: #374151;
+    }
+    .filter-tab.active {
+      background: white;
+      color: #22c55e;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .filter-tab .badge-count {
+      display: inline-flex;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-right: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #6b7280;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+    .filter-tab.active .badge-count {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-state-icon {
+      width: 80px;
+      height: 80px;
+      background: #f3f4f6;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .empty-state-icon svg {
+      width: 40px;
+      height: 40px;
+      color: #9ca3af;
+    }
+    .empty-state-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .empty-state-desc {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">البانرات</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة صور البانر في الشاشة الرئيسية للتطبيق</p>
+          </div>
+          <button class="btn btn-primary" onclick="openDrawer('addBannerDrawer')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            إضافة بانر
+          </button>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">
+              الكل
+              <span class="badge-count latin-nums">6</span>
+            </button>
+            <button class="filter-tab" data-filter="active">
+              نشط
+              <span class="badge-count latin-nums">4</span>
+            </button>
+            <button class="filter-tab" data-filter="scheduled">
+              مجدول
+              <span class="badge-count latin-nums">1</span>
+            </button>
+            <button class="filter-tab" data-filter="inactive">
+              غير نشط
+              <span class="badge-count latin-nums">1</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Banners Grid -->
+        <div class="grid grid-cols-3 gap-6" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+          <!-- Banner 1 -->
+          <div class="banner-card">
+            <div class="banner-image" style="background: linear-gradient(135deg, #22C55E, #16A34A);">
+              <span class="banner-order latin-nums">1</span>
+              <span class="banner-status"><span class="badge badge-success">نشط</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">عرض الصيف</h4>
+              <p class="banner-desc">خصم 50% على جميع المطاعم المشاركة</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  <span class="latin-nums">01/01 - 31/03</span>
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  الجميع
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner 2 -->
+          <div class="banner-card">
+            <div class="banner-image" style="background: linear-gradient(135deg, #3B82F6, #1D4ED8);">
+              <span class="banner-order latin-nums">2</span>
+              <span class="banner-status"><span class="badge badge-warning">مجدول</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">عروض رمضان</h4>
+              <p class="banner-desc">عروض حصرية لشهر رمضان المبارك</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  <span class="latin-nums">01/03 - 30/03</span>
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  الجميع
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(2)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(2)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner 3 -->
+          <div class="banner-card">
+            <div class="banner-image" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);">
+              <span class="banner-order latin-nums">3</span>
+              <span class="banner-status"><span class="badge badge-success">نشط</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">نقاط مضاعفة</h4>
+              <p class="banner-desc">اشترِ الآن واحصل على نقاط مضاعفة</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  <span class="latin-nums">15/01 - 28/02</span>
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/></svg>
+                  شركة المياه
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(3)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(3)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner 4 -->
+          <div class="banner-card">
+            <div class="banner-image" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+              <span class="banner-order latin-nums">4</span>
+              <span class="banner-status"><span class="badge badge-success">نشط</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">عروض نهاية الأسبوع</h4>
+              <p class="banner-desc">استمتع بعروض حصرية كل نهاية أسبوع</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  دائم
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  الجميع
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(4)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(4)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner 5 -->
+          <div class="banner-card">
+            <div class="banner-image" style="background: linear-gradient(135deg, #EC4899, #BE185D);">
+              <span class="banner-order latin-nums">5</span>
+              <span class="banner-status"><span class="badge badge-success">نشط</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">عيد الأم</h4>
+              <p class="banner-desc">هدايا مميزة بمناسبة عيد الأم</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  <span class="latin-nums">15/03 - 25/03</span>
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  الجميع
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(5)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(5)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner 6 - Inactive -->
+          <div class="banner-card" style="opacity: 0.7;">
+            <div class="banner-image" style="background: linear-gradient(135deg, #6B7280, #4B5563);">
+              <span class="banner-order latin-nums">6</span>
+              <span class="banner-status"><span class="badge" style="background: #f3f4f6; color: #6b7280;">غير نشط</span></span>
+            </div>
+            <div class="banner-body">
+              <h4 class="banner-title">عروض الشتاء</h4>
+              <p class="banner-desc">عروض موسم الشتاء - انتهت</p>
+              <div class="banner-meta">
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  <span class="latin-nums">01/12 - 31/12</span>
+                </span>
+                <span class="banner-meta-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  الجميع
+                </span>
+              </div>
+              <div class="banner-actions">
+                <button class="banner-action-btn" onclick="editBanner(6)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  تعديل
+                </button>
+                <button class="banner-action-btn danger" onclick="deleteBanner(6)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Banner Drawer -->
+  <div class="drawer-overlay" id="addBannerDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">إضافة بانر جديد</h2>
+        <button class="drawer-close" onclick="closeDrawer('addBannerDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <form id="addBannerForm" onsubmit="return submitBanner(event)">
+          <!-- Image Upload Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              صورة البانر
+            </div>
+            <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('bannerImage').click()">
+              <input type="file" id="bannerImage" accept="image/*" style="display: none;" onchange="previewImage(this)">
+              <svg class="image-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <div class="image-upload-text">اضغط لرفع صورة البانر</div>
+              <div class="image-upload-hint">PNG, JPG أو GIF - الحجم الموصى به: 1200×400 بكسل</div>
+            </div>
+          </div>
+
+          <!-- Basic Info Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              المعلومات الأساسية
+            </div>
+            <div class="form-group">
+              <label class="form-label">عنوان البانر <span class="text-red-500">*</span></label>
+              <input type="text" class="form-input" id="bannerTitle" placeholder="مثال: عرض الصيف" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الوصف</label>
+              <textarea class="form-textarea" id="bannerDesc" rows="3" placeholder="وصف مختصر للعرض..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">ترتيب العرض</label>
+              <input type="number" class="form-input latin-nums" id="bannerOrder" placeholder="1" min="1" value="1">
+              <span class="text-xs text-gray-500 mt-1">الرقم الأصغر يظهر أولاً</span>
+            </div>
+          </div>
+
+          <!-- Link Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              رابط البانر
+            </div>
+            <div class="link-type-tabs">
+              <button type="button" class="link-type-tab active" onclick="selectLinkType('none', this)">بدون رابط</button>
+              <button type="button" class="link-type-tab" onclick="selectLinkType('internal', this)">صفحة داخلية</button>
+              <button type="button" class="link-type-tab" onclick="selectLinkType('external', this)">رابط خارجي</button>
+            </div>
+            <div id="linkFieldNone" class="link-field">
+              <p class="text-sm text-gray-500">لن يكون هناك إجراء عند النقر على البانر</p>
+            </div>
+            <div id="linkFieldInternal" class="link-field" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">اختر الصفحة</label>
+                <select class="form-select" id="internalLink">
+                  <option value="">اختر صفحة...</option>
+                  <option value="offers">العروض</option>
+                  <option value="restaurants">المطاعم</option>
+                  <option value="shopping">التسوق</option>
+                  <option value="travel">السفر</option>
+                  <option value="entertainment">الترفيه</option>
+                  <option value="wallet">المحفظة</option>
+                </select>
+              </div>
+            </div>
+            <div id="linkFieldExternal" class="link-field" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">الرابط الخارجي</label>
+                <input type="url" class="form-input" id="externalLink" placeholder="https://example.com" dir="ltr">
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              الفئة المستهدفة
+            </div>
+            <div class="target-option selected" onclick="selectTarget('all', this)">
+              <input type="radio" name="target" value="all" checked>
+              <div class="target-option-content">
+                <div class="target-option-title">جميع المستخدمين</div>
+                <div class="target-option-desc">سيظهر البانر لجميع مستخدمي التطبيق</div>
+              </div>
+            </div>
+            <div class="target-option" onclick="selectTarget('companies', this)">
+              <input type="radio" name="target" value="companies">
+              <div class="target-option-content">
+                <div class="target-option-title">شركات محددة</div>
+                <div class="target-option-desc">سيظهر البانر لموظفي الشركات المحددة فقط</div>
+              </div>
+            </div>
+            <div id="companiesSelect" style="display: none; margin-top: 12px;">
+              <select class="form-select" multiple style="height: 100px;">
+                <option value="1">شركة المياه الوطنية</option>
+                <option value="2">أرامكو السعودية</option>
+                <option value="3">STC</option>
+                <option value="4">سابك</option>
+                <option value="5">نيوم</option>
+              </select>
+              <span class="text-xs text-gray-500 mt-1">اضغط Ctrl للاختيار المتعدد</span>
+            </div>
+          </div>
+
+          <!-- Schedule Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              جدولة العرض
+            </div>
+            <div class="grid grid-cols-2 gap-4" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="form-group">
+                <label class="form-label">تاريخ البدء</label>
+                <input type="date" class="form-input latin-nums" id="startDate">
+              </div>
+              <div class="form-group">
+                <label class="form-label">تاريخ الانتهاء</label>
+                <input type="date" class="form-input latin-nums" id="endDate">
+              </div>
+            </div>
+            <span class="text-xs text-gray-500">اتركها فارغة ليكون البانر دائم العرض</span>
+          </div>
+
+          <!-- Status Section -->
+          <div class="drawer-section">
+            <div class="drawer-section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              الحالة
+            </div>
+            <div class="status-row">
+              <div class="status-info">
+                <div class="status-icon active" id="statusIcon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div>
+                  <div class="font-medium" id="statusText">البانر نشط</div>
+                  <div class="text-sm text-gray-500" id="statusDesc">سيظهر البانر في التطبيق</div>
+                </div>
+              </div>
+              <div class="toggle-switch active" id="statusToggle" onclick="toggleBannerStatus()"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDrawer('addBannerDrawer')">إلغاء</button>
+        <button type="submit" form="addBannerForm" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          حفظ البانر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Open/Close Drawer
+    function openDrawer(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Image Preview
+    function previewImage(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const uploadArea = document.getElementById('imageUploadArea');
+          uploadArea.classList.add('has-image');
+          uploadArea.innerHTML = `
+            <div class="image-preview-container">
+              <img src="${e.target.result}" class="image-preview" alt="Banner Preview">
+              <div class="image-preview-actions">
+                <button type="button" class="image-preview-btn" onclick="event.stopPropagation(); document.getElementById('bannerImage').click();" title="تغيير الصورة">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button type="button" class="image-preview-btn danger" onclick="event.stopPropagation(); removeImage();" title="حذف الصورة">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </div>
+            </div>
+            <input type="file" id="bannerImage" accept="image/*" style="display: none;" onchange="previewImage(this)">
+          `;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function removeImage() {
+      const uploadArea = document.getElementById('imageUploadArea');
+      uploadArea.classList.remove('has-image');
+      uploadArea.innerHTML = `
+        <input type="file" id="bannerImage" accept="image/*" style="display: none;" onchange="previewImage(this)">
+        <svg class="image-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        <div class="image-upload-text">اضغط لرفع صورة البانر</div>
+        <div class="image-upload-hint">PNG, JPG أو GIF - الحجم الموصى به: 1200×400 بكسل</div>
+      `;
+    }
+
+    // Drag and Drop
+    const uploadArea = document.getElementById('imageUploadArea');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      uploadArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false);
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+      const files = e.dataTransfer.files;
+      if (files.length) {
+        document.getElementById('bannerImage').files = files;
+        previewImage(document.getElementById('bannerImage'));
+      }
+    });
+
+    // Link Type Selection
+    function selectLinkType(type, btn) {
+      document.querySelectorAll('.link-type-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      
+      document.getElementById('linkFieldNone').style.display = type === 'none' ? 'block' : 'none';
+      document.getElementById('linkFieldInternal').style.display = type === 'internal' ? 'block' : 'none';
+      document.getElementById('linkFieldExternal').style.display = type === 'external' ? 'block' : 'none';
+    }
+
+    // Target Selection
+    function selectTarget(target, element) {
+      document.querySelectorAll('.target-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+      element.querySelector('input').checked = true;
+      
+      document.getElementById('companiesSelect').style.display = target === 'companies' ? 'block' : 'none';
+    }
+
+    // Status Toggle
+    function toggleBannerStatus() {
+      const toggle = document.getElementById('statusToggle');
+      const icon = document.getElementById('statusIcon');
+      const text = document.getElementById('statusText');
+      const desc = document.getElementById('statusDesc');
+      
+      toggle.classList.toggle('active');
+      const isActive = toggle.classList.contains('active');
+      
+      if (isActive) {
+        icon.className = 'status-icon active';
+        text.textContent = 'البانر نشط';
+        desc.textContent = 'سيظهر البانر في التطبيق';
+      } else {
+        icon.className = 'status-icon inactive';
+        text.textContent = 'البانر غير نشط';
+        desc.textContent = 'لن يظهر البانر في التطبيق';
+      }
+    }
+
+    // Submit Banner
+    function submitBanner(event) {
+      event.preventDefault();
+      
+      const title = document.getElementById('bannerTitle').value.trim();
+      if (!title) {
+        showToast('يرجى إدخال عنوان البانر', 'error');
+        return false;
+      }
+      
+      showToast('تم إضافة البانر بنجاح', 'success');
+      closeDrawer('addBannerDrawer');
+      
+      // Reset form
+      document.getElementById('addBannerForm').reset();
+      removeImage();
+      
+      return false;
+    }
+
+    // Edit Banner
+    function editBanner(id) {
+      openDrawer('addBannerDrawer');
+      document.querySelector('#addBannerDrawer .drawer-title').textContent = 'تعديل البانر';
+      // In real app, populate form with banner data
+    }
+
+    // Delete Banner
+    function deleteBanner(id) {
+      if (confirm('هل أنت متأكد من حذف هذا البانر؟')) {
+        showToast('تم حذف البانر بنجاح', 'success');
+      }
+    }
+
+    // Filter Tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Close drawer on overlay click
+    document.querySelectorAll('.drawer-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // ESC key to close
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.drawer-overlay.open').forEach(drawer => {
+          drawer.classList.remove('open');
+        });
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      
+      let icon = '';
+      if (type === 'success') {
+        icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      } else if (type === 'error') {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>';
+      } else {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      }
+      
+      toast.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+  
+  <style>
+    .toast-error {
+      background: #fef2f2 !important;
+      border-color: #fecaca !important;
+      color: #dc2626 !important;
+    }
+    .toast-error svg {
+      color: #dc2626 !important;
+    }
+  </style>
+</body>
+</html>

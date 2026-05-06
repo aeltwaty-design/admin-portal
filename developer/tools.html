@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أدوات المطورين - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">أدوات المطورين</h1>
+            <p class="text-sm text-gray-500 mt-1">أدوات تقنية وAPI للمطورين</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- API Keys -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">مفاتيح API</h3>
+              <button class="btn btn-ghost btn-sm">إنشاء مفتاح جديد</button>
+            </div>
+            <div class="card-body">
+              <div class="space-y-4">
+                <div class="p-4 bg-gray-50 rounded-xl">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="font-medium">Production Key</div>
+                    <span class="badge badge-success">نشط</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <code class="flex-1 p-2 bg-gray-100 rounded text-xs latin-nums font-mono">pk_live_****************************</code>
+                    <button class="btn btn-ghost btn-icon sm" onclick="showToast('تم النسخ!', 'success')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="font-medium">Test Key</div>
+                    <span class="badge" style="background: #FEF3C7; color: #D97706;">تجريبي</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <code class="flex-1 p-2 bg-gray-100 rounded text-xs latin-nums font-mono">pk_test_****************************</code>
+                    <button class="btn btn-ghost btn-icon sm" onclick="showToast('تم النسخ!', 'success')">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Webhooks -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Webhooks</h3>
+              <button class="btn btn-ghost btn-sm">إضافة Webhook</button>
+            </div>
+            <div class="card-body">
+              <div class="space-y-4">
+                <div class="p-4 border rounded-xl">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="font-medium latin-nums" dir="ltr">https://api.company.com/webhook</div>
+                    <span class="badge badge-success">نشط</span>
+                  </div>
+                  <div class="text-sm text-gray-500">الأحداث: points.added, points.used, offer.redeemed</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- API Docs -->
+          <div class="card" style="grid-column: span 2;">
+            <div class="card-header">
+              <h3 class="card-title">وثائق API</h3>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-cols-4 gap-4">
+                <a href="#" class="p-4 border rounded-xl hover:bg-gray-50 transition-colors text-center">
+                  <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div class="font-medium">Authentication</div>
+                  <div class="text-sm text-gray-500">المصادقة والتوثيق</div>
+                </a>
+                <a href="#" class="p-4 border rounded-xl hover:bg-gray-50 transition-colors text-center">
+                  <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  </div>
+                  <div class="font-medium">Users API</div>
+                  <div class="text-sm text-gray-500">إدارة المستخدمين</div>
+                </a>
+                <a href="#" class="p-4 border rounded-xl hover:bg-gray-50 transition-colors text-center">
+                  <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  </div>
+                  <div class="font-medium">Points API</div>
+                  <div class="text-sm text-gray-500">عمليات النقاط</div>
+                </a>
+                <a href="#" class="p-4 border rounded-xl hover:bg-gray-50 transition-colors text-center">
+                  <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/></svg>
+                  </div>
+                  <div class="font-medium">Offers API</div>
+                  <div class="text-sm text-gray-500">إدارة العروض</div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+</body>
+</html>

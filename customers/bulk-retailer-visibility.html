@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة ظهور التجار - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+    .figma-btn-danger {
+      background: #dc2626;
+      color: white;
+      border: none;
+    }
+    .figma-btn-danger:hover {
+      background: #b91c1c;
+    }
+    .figma-btn-warning {
+      background: #d97706;
+      color: white;
+      border: none;
+    }
+    .figma-btn-warning:hover {
+      background: #b45309;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Page Layout */
+    .bulk-page-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1200px) {
+      .bulk-page-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Styles */
+    .selection-panel {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--figma-border-subtle);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-header-title h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+    }
+
+    .panel-header-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel-header-icon.blue {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .panel-header-icon.green {
+      background: #e6faf7;
+      color: #00b87a;
+    }
+
+    .panel-header-icon.purple {
+      background: #f3e8ff;
+      color: #9333ea;
+    }
+
+    .panel-header-icon.orange {
+      background: #ffedd5;
+      color: #ea580c;
+    }
+
+    .panel-body {
+      padding: 20px 24px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    /* Selection Count Badge */
+    .selection-count {
+      background: #2563eb;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Filter Tabs in Panel */
+    .panel-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      background: #f9fafb;
+      overflow-x: auto;
+    }
+
+    .panel-tab {
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7280;
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .panel-tab:hover {
+      border-color: #d1d5db;
+      color: #374151;
+    }
+
+    .panel-tab.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+
+    /* Search Box */
+    .panel-search {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .panel-search input {
+      width: 100%;
+      padding: 12px 16px;
+      padding-right: 44px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #f9fafb;
+      transition: all 0.2s;
+    }
+
+    .panel-search input:focus {
+      outline: none;
+      border-color: #00CE8B;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .panel-search svg {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Selection List */
+    .selection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selection-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f9fafb;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .selection-item:hover {
+      background: #f3f4f6;
+    }
+
+    .selection-item.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    .selection-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .selection-item-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .selection-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .selection-item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+
+    .selection-item-meta {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .selection-item-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Select All Row */
+    .select-all-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f3f4f6;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .select-all-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .select-all-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+    }
+
+    /* Action Panel */
+    .action-panel {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--figma-border-subtle);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .action-panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-types {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .action-type-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .action-type-btn:hover {
+      border-color: #d1d5db;
+    }
+
+    .action-type-btn.show.active {
+      border-color: #00ce8b;
+      background: #e6faf7;
+      color: #00b87a;
+    }
+
+    .action-type-btn.hide.active {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    /* Summary Panel */
+    .summary-panel {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .summary-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .summary-item {
+      text-align: center;
+    }
+
+    .summary-item-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .summary-item-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    /* Apply Button */
+    .apply-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .apply-warning {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .apply-warning svg {
+      color: #f59e0b;
+    }
+
+    .apply-btn {
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .apply-btn.show {
+      background: #00ce8b;
+      color: white;
+    }
+
+    .apply-btn.show:hover {
+      background: #00b87a;
+    }
+
+    .apply-btn.hide {
+      background: #ef4444;
+      color: white;
+    }
+
+    .apply-btn.hide:hover {
+      background: #dc2626;
+    }
+
+    .apply-btn:disabled {
+      background: #d1d5db;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    /* Results Panel */
+    .results-panel {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--figma-border-subtle);
+      overflow: hidden;
+      display: none;
+    }
+
+    .results-panel.show {
+      display: block;
+    }
+
+    .results-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .results-header.success {
+      background: #e6faf7;
+    }
+
+    .results-header.error {
+      background: #fef2f2;
+    }
+
+    .results-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .results-icon.success {
+      background: #00ce8b;
+      color: white;
+    }
+
+    .results-icon.error {
+      background: #ef4444;
+      color: white;
+    }
+
+    .results-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .results-title.success {
+      color: #00b87a;
+    }
+
+    .results-title.error {
+      color: #dc2626;
+    }
+
+    .results-body {
+      padding: 20px 24px;
+    }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .results-stat {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 10px;
+    }
+
+    .results-stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .results-stat-label {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    /* Category Filter Pills */
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .category-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #f3f4f6;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .category-pill:hover {
+      background: var(--figma-border-subtle);
+    }
+
+    .category-pill.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b7280;
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+    }
+
+    /* Scrollbar Styles */
+    .panel-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .panel-body::-webkit-scrollbar-track {
+      background: #f3f4f6;
+      border-radius: 3px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 3px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+
+    /* Section Divider */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--figma-border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="companies.html" class="text-gray-500 hover:text-gray-700">الشركات العميلة</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900">إدارة ظهور التجار</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="page-header-title">إدارة ظهور التجار للشركات</h1>
+            <p class="page-header-desc">تعيين أو إخفاء التجار بشكل جماعي للشركات العميلة</p>
+          </div>
+          <div class="flex gap-3">
+            <a href="companies.html" class="figma-btn figma-btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+              العودة للشركات
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Selection Panels -->
+        <div class="bulk-page-container">
+          <!-- Companies Selection Panel -->
+          <div class="selection-panel">
+            <div class="panel-header">
+              <div class="panel-header-title">
+                <div class="panel-header-icon blue">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+                    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                    <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+                  </svg>
+                </div>
+                <h3>اختيار الشركات</h3>
+              </div>
+              <span class="selection-count" id="companiesCount">0 شركة</span>
+            </div>
+            <div class="panel-tabs">
+              <button class="panel-tab active" data-filter="all" onclick="filterCompanies('all', this)">جميع الشركات</button>
+              <button class="panel-tab" data-filter="platinum" onclick="filterCompanies('platinum', this)">بلاتيني</button>
+              <button class="panel-tab" data-filter="gold" onclick="filterCompanies('gold', this)">ذهبي</button>
+              <button class="panel-tab" data-filter="silver" onclick="filterCompanies('silver', this)">فضي</button>
+            </div>
+            <div class="panel-body">
+              <div class="panel-search">
+                <input type="text" placeholder="بحث عن شركة..." id="companySearch" onkeyup="searchCompanies()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              
+              <div class="select-all-row">
+                <label>
+                  <input type="checkbox" id="selectAllCompanies" onchange="toggleAllCompanies()">
+                  تحديد الكل
+                </label>
+                <span class="text-sm text-gray-500" id="companyTotalCount">156 شركة</span>
+              </div>
+
+              <div class="selection-list" id="companiesList">
+                <!-- Company Items -->
+                <div class="selection-item" data-id="1" data-plan="platinum" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #1e40af; color: white;">م</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">شركة المياه الوطنية</div>
+                    <div class="selection-item-meta latin-nums">1,250 موظف • 12 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #e6faf7; color: #00b87a;">بلاتيني</span>
+                </div>
+
+                <div class="selection-item" data-id="2" data-plan="gold" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #047857; color: white;">أ</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">أرامكو السعودية</div>
+                    <div class="selection-item-meta latin-nums">8,500 موظف • 45 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #fef3c7; color: #92400e;">ذهبي</span>
+                </div>
+
+                <div class="selection-item" data-id="3" data-plan="platinum" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #7c3aed; color: white;">س</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">STC</div>
+                    <div class="selection-item-meta latin-nums">5,200 موظف • 28 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #e6faf7; color: #00b87a;">بلاتيني</span>
+                </div>
+
+                <div class="selection-item" data-id="4" data-plan="silver" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #dc2626; color: white;">س</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">سابك</div>
+                    <div class="selection-item-meta latin-nums">3,100 موظف • 18 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #e0e7ff; color: #4338ca;">فضي</span>
+                </div>
+
+                <div class="selection-item" data-id="5" data-plan="platinum" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #0891b2; color: white;">ن</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">نيوم</div>
+                    <div class="selection-item-meta latin-nums">2,800 موظف • 15 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #e6faf7; color: #00b87a;">بلاتيني</span>
+                </div>
+
+                <div class="selection-item" data-id="6" data-plan="gold" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #ea580c; color: white;">ز</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">زين السعودية</div>
+                    <div class="selection-item-meta latin-nums">4,200 موظف • 22 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #fef3c7; color: #92400e;">ذهبي</span>
+                </div>
+
+                <div class="selection-item" data-id="7" data-plan="gold" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #0d9488; color: white;">ب</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">البنك الأهلي</div>
+                    <div class="selection-item-meta latin-nums">6,800 موظف • 35 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #fef3c7; color: #92400e;">ذهبي</span>
+                </div>
+
+                <div class="selection-item" data-id="8" data-plan="silver" onclick="toggleCompanySelection(this)">
+                  <input type="checkbox" onclick="event.stopPropagation()">
+                  <div class="selection-item-logo" style="background: #6366f1; color: white;">م</div>
+                  <div class="selection-item-info">
+                    <div class="selection-item-name">مصرف الراجحي</div>
+                    <div class="selection-item-meta latin-nums">7,500 موظف • 40 قسم</div>
+                  </div>
+                  <span class="selection-item-badge" style="background: #e0e7ff; color: #4338ca;">فضي</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Retailers Selection Panel -->
+          <div class="selection-panel">
+            <div class="panel-header">
+              <div class="panel-header-title">
+                <div class="panel-header-icon green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                    <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                    <path d="M2 7h20"/>
+                    <path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/>
+                  </svg>
+                </div>
+                <h3>اختيار التجار</h3>
+              </div>
+              <span class="selection-count" id="retailersCount">0 تاجر</span>
+            </div>
+            
+
+            <div class="panel-body">
+              <!-- Manual Selection -->
+              <div id="manualSection">
+                <div class="panel-search">
+                  <input type="text" placeholder="بحث عن تاجر..." id="retailerSearch" onkeyup="searchRetailers()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+
+                <div class="category-pills">
+                  <button class="category-pill active" onclick="filterRetailersByCategory('all', this)">الكل</button>
+                  <button class="category-pill" onclick="filterRetailersByCategory('cafes', this)">مقاهي</button>
+                  <button class="category-pill" onclick="filterRetailersByCategory('restaurants', this)">مطاعم</button>
+                  <button class="category-pill" onclick="filterRetailersByCategory('shopping', this)">تسوق</button>
+                  <button class="category-pill" onclick="filterRetailersByCategory('delivery', this)">توصيل</button>
+                  <button class="category-pill" onclick="filterRetailersByCategory('beauty', this)">تجميل</button>
+                </div>
+
+                <div class="select-all-row">
+                  <label>
+                    <input type="checkbox" id="selectAllRetailers" onchange="toggleAllRetailers()">
+                    تحديد الكل
+                  </label>
+                  <span class="text-sm text-gray-500">48 تاجر</span>
+                </div>
+
+                <div class="selection-list" id="retailersList">
+                  <!-- Retailer Items -->
+                  <div class="selection-item" data-id="r1" data-category="cafes" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #036635; color: white;">S</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">ستاربكس</div>
+                      <div class="selection-item-meta latin-nums">24 عرض • 8 فروع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #e6faf7; color: #00b87a;">مقاهي</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r2" data-category="shopping" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #feee00; color: #000;">N</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">نون</div>
+                      <div class="selection-item-meta latin-nums">67 عرض • 15 فرع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #fef3c7; color: #92400e;">تسوق</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r3" data-category="restaurants" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #da291c; color: white;">M</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">ماكدونالدز</div>
+                      <div class="selection-item-meta latin-nums">38 عرض • 12 فرع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #fee2e2; color: #dc2626;">مطاعم</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r4" data-category="delivery" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #ff5a00; color: white;">H</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">هنقرستيشن</div>
+                      <div class="selection-item-meta latin-nums">18 عرض • 5 فروع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #ffedd5; color: #c2410c;">توصيل</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r5" data-category="beauty" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #1a1a2e; color: #e94560;">B</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">باث & بودي وركس</div>
+                      <div class="selection-item-meta latin-nums">22 عرض • 6 فروع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #fce7f3; color: #db2777;">تجميل</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r6" data-category="cafes" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #4a2c2a; color: white;">C</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">كاريبو كوفي</div>
+                      <div class="selection-item-meta latin-nums">12 عرض • 4 فروع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #e6faf7; color: #00b87a;">مقاهي</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r7" data-category="restaurants" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #c8102e; color: white;">K</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">كنتاكي</div>
+                      <div class="selection-item-meta latin-nums">28 عرض • 10 فروع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #fee2e2; color: #dc2626;">مطاعم</span>
+                  </div>
+
+                  <div class="selection-item" data-id="r8" data-category="shopping" onclick="toggleRetailerSelection(this)">
+                    <input type="checkbox" onclick="event.stopPropagation()">
+                    <div class="selection-item-logo" style="background: #ff6900; color: white;">A</div>
+                    <div class="selection-item-info">
+                      <div class="selection-item-name">أمازون</div>
+                      <div class="selection-item-meta latin-nums">85 عرض • 1 فرع</div>
+                    </div>
+                    <span class="selection-item-badge" style="background: #fef3c7; color: #92400e;">تسوق</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="action-panel">
+          <div class="action-panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+            اختر الإجراء
+          </div>
+
+          <div class="action-types">
+            <button class="action-type-btn show active" onclick="selectAction('show', this)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              إظهار التجار
+            </button>
+            <button class="action-type-btn hide" onclick="selectAction('hide', this)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                <line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+              إخفاء التجار
+            </button>
+          </div>
+
+          <!-- Summary -->
+          <div class="summary-panel">
+            <div class="summary-title">ملخص العملية</div>
+            <div class="summary-grid">
+              <div class="summary-item">
+                <div class="summary-item-value latin-nums" id="summaryCompanies">0</div>
+                <div class="summary-item-label">شركة مختارة</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-item-value latin-nums" id="summaryRetailers">0</div>
+                <div class="summary-item-label">تاجر مختار</div>
+              </div>
+              <div class="summary-item">
+                <div class="summary-item-value latin-nums" id="summaryTotal">0</div>
+                <div class="summary-item-label">إجمالي التغييرات</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Apply Button -->
+          <div class="apply-section">
+            <div class="apply-warning">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                <line x1="12" x2="12" y1="9" y2="13"/>
+                <line x1="12" x2="12.01" y1="17" y2="17"/>
+              </svg>
+              سيتم تطبيق التغييرات على جميع الشركات المختارة
+            </div>
+            <button class="apply-btn show" id="applyBtn" onclick="applyChanges()" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              تطبيق التغييرات
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-panel" id="resultsPanel">
+          <div class="results-header success" id="resultsHeader">
+            <div class="results-icon success">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <div class="results-title success" id="resultsTitle">تم تطبيق التغييرات بنجاح</div>
+          </div>
+          <div class="results-body">
+            <div class="results-stats">
+              <div class="results-stat">
+                <div class="results-stat-value latin-nums" id="resultCompanies">0</div>
+                <div class="results-stat-label">شركة</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-value latin-nums" id="resultRetailers">0</div>
+                <div class="results-stat-label">تاجر</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-value latin-nums" id="resultSuccess">0</div>
+                <div class="results-stat-label">نجاح</div>
+              </div>
+              <div class="results-stat">
+                <div class="results-stat-value latin-nums" id="resultFailed">0</div>
+                <div class="results-stat-label">فشل</div>
+              </div>
+            </div>
+            <div class="flex justify-end gap-3">
+              <button class="figma-btn figma-btn-outline" onclick="resetForm()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                  <path d="M21 3v5h-5"/>
+                  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                  <path d="M8 16H3v5"/>
+                </svg>
+                عملية جديدة
+              </button>
+              <button class="figma-btn figma-btn-primary" onclick="downloadReport()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                تحميل التقرير
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // State management
+    let selectedCompanies = new Set();
+    let selectedRetailers = new Set();
+    let currentAction = 'show';
+
+    // Company filtering
+    function filterCompanies(filter, btn) {
+      document.querySelectorAll('.panel-tabs .panel-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('#companiesList .selection-item').forEach(item => {
+        const plan = item.dataset.plan;
+        if (filter === 'all' || plan === filter) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    function searchCompanies() {
+      const search = document.getElementById('companySearch').value.toLowerCase();
+      document.querySelectorAll('#companiesList .selection-item').forEach(item => {
+        const name = item.querySelector('.selection-item-name').textContent.toLowerCase();
+        item.style.display = name.includes(search) ? '' : 'none';
+      });
+    }
+
+    function toggleCompanySelection(item) {
+      const checkbox = item.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      item.classList.toggle('selected', checkbox.checked);
+      
+      const id = item.dataset.id;
+      if (checkbox.checked) {
+        selectedCompanies.add(id);
+      } else {
+        selectedCompanies.delete(id);
+      }
+      updateCounts();
+    }
+
+    function toggleAllCompanies() {
+      const selectAll = document.getElementById('selectAllCompanies').checked;
+      document.querySelectorAll('#companiesList .selection-item').forEach(item => {
+        if (item.style.display !== 'none') {
+          const checkbox = item.querySelector('input[type="checkbox"]');
+          checkbox.checked = selectAll;
+          item.classList.toggle('selected', selectAll);
+          
+          const id = item.dataset.id;
+          if (selectAll) {
+            selectedCompanies.add(id);
+          } else {
+            selectedCompanies.delete(id);
+          }
+        }
+      });
+      updateCounts();
+    }
+
+    // Retailer filtering
+    function filterRetailersByCategory(category, btn) {
+      document.querySelectorAll('.category-pills .category-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('#retailersList .selection-item').forEach(item => {
+        const cat = item.dataset.category;
+        if (category === 'all' || cat === category) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    function searchRetailers() {
+      const search = document.getElementById('retailerSearch').value.toLowerCase();
+      document.querySelectorAll('#retailersList .selection-item').forEach(item => {
+        const name = item.querySelector('.selection-item-name').textContent.toLowerCase();
+        item.style.display = name.includes(search) ? '' : 'none';
+      });
+    }
+
+    function toggleRetailerSelection(item) {
+      const checkbox = item.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      item.classList.toggle('selected', checkbox.checked);
+      
+      const id = item.dataset.id;
+      if (checkbox.checked) {
+        selectedRetailers.add(id);
+      } else {
+        selectedRetailers.delete(id);
+      }
+      updateCounts();
+    }
+
+    function toggleAllRetailers() {
+      const selectAll = document.getElementById('selectAllRetailers').checked;
+      document.querySelectorAll('#retailersList .selection-item').forEach(item => {
+        if (item.style.display !== 'none') {
+          const checkbox = item.querySelector('input[type="checkbox"]');
+          checkbox.checked = selectAll;
+          item.classList.toggle('selected', selectAll);
+          
+          const id = item.dataset.id;
+          if (selectAll) {
+            selectedRetailers.add(id);
+          } else {
+            selectedRetailers.delete(id);
+          }
+        }
+      });
+      updateCounts();
+    }
+
+    // Action selection
+    function selectAction(action, btn) {
+      document.querySelectorAll('.action-type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentAction = action;
+
+      const applyBtn = document.getElementById('applyBtn');
+      applyBtn.className = 'apply-btn ' + action;
+    }
+
+    // Update counts
+    function updateCounts() {
+      const companiesCount = selectedCompanies.size;
+      const retailersCount = selectedRetailers.size;
+
+      document.getElementById('companiesCount').textContent = companiesCount + ' شركة';
+      document.getElementById('retailersCount').textContent = retailersCount + ' تاجر';
+      
+      document.getElementById('summaryCompanies').textContent = companiesCount;
+      document.getElementById('summaryRetailers').textContent = retailersCount;
+      document.getElementById('summaryTotal').textContent = companiesCount * retailersCount;
+
+      // Enable/disable apply button
+      const applyBtn = document.getElementById('applyBtn');
+      applyBtn.disabled = companiesCount === 0 || retailersCount === 0;
+    }
+
+    // Apply changes
+    function applyChanges() {
+      const applyBtn = document.getElementById('applyBtn');
+      applyBtn.disabled = true;
+      applyBtn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+        جاري التطبيق...
+      `;
+
+      // Simulate API call
+      setTimeout(() => {
+        const companiesCount = selectedCompanies.size;
+        const itemsCount = selectedRetailers.size;
+        
+        // Show results
+        document.getElementById('resultCompanies').textContent = companiesCount;
+        document.getElementById('resultRetailers').textContent = itemsCount;
+        document.getElementById('resultSuccess').textContent = companiesCount * itemsCount;
+        document.getElementById('resultFailed').textContent = 0;
+
+        document.getElementById('resultsPanel').classList.add('show');
+        document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth' });
+
+        // Reset button
+        applyBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          تطبيق التغييرات
+        `;
+
+        showToast('تم تطبيق التغييرات بنجاح', 'success');
+      }, 2000);
+    }
+
+    // Reset form
+    function resetForm() {
+      selectedCompanies.clear();
+      selectedRetailers.clear();
+
+      document.querySelectorAll('.selection-item').forEach(item => {
+        item.classList.remove('selected');
+        item.querySelector('input[type="checkbox"]').checked = false;
+      });
+
+      document.getElementById('selectAllCompanies').checked = false;
+      document.getElementById('selectAllRetailers').checked = false;
+      document.getElementById('resultsPanel').classList.remove('show');
+
+      selectAction('show', document.querySelector('.action-type-btn.show'));
+      
+      updateCounts();
+    }
+
+    // Download report
+    function downloadReport() {
+      showToast('جاري تحميل التقرير...', 'info');
+      setTimeout(() => {
+        showToast('تم تحميل التقرير بنجاح', 'success');
+      }, 1500);
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      
+      let icon = '';
+      if (type === 'success') {
+        icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      } else if (type === 'warning') {
+        icon = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>';
+      } else if (type === 'error') {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>';
+      } else {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      }
+      
+      toast.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${icon}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Initialize
+    updateCounts();
+  </script>
+</body>
+</html>
+

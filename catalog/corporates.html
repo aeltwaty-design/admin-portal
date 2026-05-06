@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الكوربريت - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    .status-toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .status-toggle.active {
+      background: #22c55e;
+    }
+    .status-toggle.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .status-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .status-toggle.active::after {
+      left: 22px;
+    }
+    .rank-input {
+      width: 60px;
+      padding: 6px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .rank-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .rank-input::-webkit-inner-spin-button,
+    .rank-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .corporate-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #6b7280;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid #e5e7eb;
+      background: white;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .filter-tab:hover {
+      background: #f9fafb;
+    }
+    .filter-tab.active {
+      background: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .cascade-warning {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #92400e;
+    }
+    .corporate-link {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .corporate-link:hover .font-medium {
+      color: #2563eb;
+    }
+    .view-details-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #f3f4f6;
+      border: none;
+      border-radius: 8px;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .view-details-btn:hover {
+      background: #e5e7eb;
+      color: #2563eb;
+    }
+    .pagination-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .page-size-select {
+      padding: 6px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .page-size-select:hover {
+      border-color: #d1d5db;
+    }
+    .page-size-select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    /* Sponsored Styles */
+    .sponsored-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .sponsored-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #d1d5db;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: white;
+    }
+    .sponsored-checkbox.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #d97706;
+    }
+    .sponsored-checkbox svg {
+      display: none;
+      width: 12px;
+      height: 12px;
+      stroke: white;
+      stroke-width: 3;
+    }
+    .sponsored-checkbox.active svg {
+      display: block;
+    }
+    .sponsored-label {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+    .sponsored-checkbox.active + .sponsored-label {
+      color: #d97706;
+    }
+    tr.is-sponsored {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 50%, #fffbeb 100%);
+      position: relative;
+    }
+    tr.is-sponsored::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border-radius: 0 4px 4px 0;
+    }
+    .sponsored-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+    .sponsored-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Page Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">إدارة الكوربريت</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة حالة وترتيب الكوربريت في النظام • البيانات متزامنة من Seller Center</p>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-4 gap-4 mb-6" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">48</div>
+              <div class="stats-card-label">إجمالي الكوربريت</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">42</div>
+              <div class="stats-card-label">نشطة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">6</div>
+              <div class="stats-card-label">غير نشطة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">156</div>
+              <div class="stats-card-label">إجمالي التجار</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning Banner -->
+        <div class="cascade-warning">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span>عند تعطيل كوربريت، سيتم تعطيل جميع التجار والمتاجر والعروض والقسائم المرتبطة به تلقائياً</span>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">قائمة الكوربريت</h3>
+            <div class="flex items-center gap-4">
+              <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">الكل</button>
+                <button class="filter-tab" data-filter="active">نشط</button>
+                <button class="filter-tab" data-filter="inactive">غير نشط</button>
+              </div>
+              <div class="header-search" style="width: 250px;">
+                <input type="text" class="header-search-input" placeholder="بحث...">
+                <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">الترتيب</th>
+                  <th>الكوربريت</th>
+                  <th>النوع</th>
+                  <th>التجار</th>
+                  <th>العروض</th>
+                  <th>الحالة</th>
+                  <th style="width: 90px;">مُموَّل</th>
+                  <th style="width: 80px;">الترتيب العام</th>
+                  <th style="width: 80px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="is-sponsored">
+                  <td class="latin-nums text-center">1</td>
+                  <td>
+                    <a href="corporate-details.html?id=1" class="corporate-link flex items-center gap-3">
+                      <div class="corporate-logo" style="background: #036635; color: white;">S</div>
+                      <div>
+                        <div class="font-medium">
+                          <span class="sponsored-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل</span>
+                          ستاربكس
+                        </div>
+                        <div class="text-sm text-gray-500 latin-nums">Starbucks</div>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="badge" style="background: #dcfce7; color: #16a34a;">مقاهي</span></td>
+                  <td class="latin-nums">8</td>
+                  <td class="latin-nums">24</td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)" data-id="1"></div>
+                  </td>
+                  <td>
+                    <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                      <div class="sponsored-checkbox active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <input type="number" class="rank-input latin-nums" value="1" min="1">
+                  </td>
+                  <td>
+                    <a href="corporate-details.html?id=1" class="view-details-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      عرض
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">2</td>
+                  <td>
+                    <a href="corporate-details.html?id=2" class="corporate-link flex items-center gap-3">
+                      <div class="corporate-logo" style="background: #feee00; color: #000;">N</div>
+                      <div>
+                        <div class="font-medium">نون</div>
+                        <div class="text-sm text-gray-500 latin-nums">Noon</div>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="badge" style="background: #fef3c7; color: #92400e;">تسوق</span></td>
+                  <td class="latin-nums">15</td>
+                  <td class="latin-nums">67</td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)" data-id="2"></div>
+                  </td>
+                  <td>
+                    <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                      <div class="sponsored-checkbox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <input type="number" class="rank-input latin-nums" value="2" min="1">
+                  </td>
+                  <td>
+                    <a href="corporate-details.html?id=2" class="view-details-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      عرض
+                    </a>
+                  </td>
+                </tr>
+                <tr class="is-sponsored">
+                  <td class="latin-nums text-center">3</td>
+                  <td>
+                    <a href="corporate-details.html?id=3" class="corporate-link flex items-center gap-3">
+                      <div class="corporate-logo" style="background: #da291c; color: white;">M</div>
+                      <div>
+                        <div class="font-medium">
+                          <span class="sponsored-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل</span>
+                          ماكدونالدز
+                        </div>
+                        <div class="text-sm text-gray-500 latin-nums">McDonald's</div>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="badge" style="background: #fee2e2; color: #dc2626;">مطاعم</span></td>
+                  <td class="latin-nums">12</td>
+                  <td class="latin-nums">38</td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)" data-id="3"></div>
+                  </td>
+                  <td>
+                    <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                      <div class="sponsored-checkbox active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <input type="number" class="rank-input latin-nums" value="3" min="1">
+                  </td>
+                  <td>
+                    <a href="corporate-details.html?id=3" class="view-details-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      عرض
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">4</td>
+                  <td>
+                    <a href="corporate-details.html?id=4" class="corporate-link flex items-center gap-3">
+                      <div class="corporate-logo" style="background: #ff5a00; color: white;">H</div>
+                      <div>
+                        <div class="font-medium">هنقرستيشن</div>
+                        <div class="text-sm text-gray-500 latin-nums">HungerStation</div>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="badge" style="background: #ffedd5; color: #c2410c;">توصيل</span></td>
+                  <td class="latin-nums">5</td>
+                  <td class="latin-nums">18</td>
+                  <td>
+                    <div class="status-toggle" onclick="toggleStatus(this)" data-id="4"></div>
+                  </td>
+                  <td>
+                    <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                      <div class="sponsored-checkbox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <input type="number" class="rank-input latin-nums" value="4" min="1">
+                  </td>
+                  <td>
+                    <a href="corporate-details.html?id=4" class="view-details-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      عرض
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">5</td>
+                  <td>
+                    <a href="corporate-details.html?id=5" class="corporate-link flex items-center gap-3">
+                      <div class="corporate-logo" style="background: #1a1a2e; color: #e94560;">B</div>
+                      <div>
+                        <div class="font-medium">باث & بودي وركس</div>
+                        <div class="text-sm text-gray-500 latin-nums">Bath & Body Works</div>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="badge" style="background: #fce7f3; color: #db2777;">تجميل</span></td>
+                  <td class="latin-nums">6</td>
+                  <td class="latin-nums">22</td>
+                  <td>
+                    <div class="status-toggle active" onclick="toggleStatus(this)" data-id="5"></div>
+                  </td>
+                  <td>
+                    <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                      <div class="sponsored-checkbox">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <input type="number" class="rank-input latin-nums" value="5" min="1">
+                  </td>
+                  <td>
+                    <a href="corporate-details.html?id=5" class="view-details-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      عرض
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="card-footer">
+            <div class="pagination">
+              <div class="pagination-size">
+                <span>عرض</span>
+                <select id="pageSize" class="page-size-select" onchange="changePageSize(this.value)">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <span>عنصر</span>
+              </div>
+              <span class="pagination-info">
+                <span class="latin-nums" id="paginationRange">1-10</span> من <span class="latin-nums" id="totalItems">48</span>
+              </span>
+              <div class="pagination-pages" id="paginationPages">
+                <button class="pagination-btn" id="prevBtn" onclick="goToPage('prev')" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="pagination-btn active" data-page="1">1</button>
+                <button class="pagination-btn" data-page="2">2</button>
+                <button class="pagination-btn" data-page="3">3</button>
+                <span class="pagination-dots">...</span>
+                <button class="pagination-btn" data-page="5">5</button>
+                <button class="pagination-btn" id="nextBtn" onclick="goToPage('next')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Toggle status
+    function toggleStatus(element) {
+      if (element.classList.contains('disabled')) return;
+      
+      element.classList.toggle('active');
+      const isActive = element.classList.contains('active');
+      const id = element.dataset.id;
+      
+      // Show confirmation for deactivation
+      if (!isActive) {
+        showToast('تم تعطيل الكوربريت وجميع الكيانات المرتبطة به', 'warning');
+      } else {
+        showToast('تم تفعيل الكوربريت', 'success');
+      }
+    }
+
+    // Toggle sponsored flag
+    function toggleSponsored(element) {
+      const checkbox = element.querySelector('.sponsored-checkbox');
+      const row = element.closest('tr');
+      const nameCell = row.querySelector('.font-medium');
+      
+      checkbox.classList.toggle('active');
+      const isSponsored = checkbox.classList.contains('active');
+      
+      if (isSponsored) {
+        row.classList.add('is-sponsored');
+        // Add sponsored badge if not exists
+        if (!nameCell.querySelector('.sponsored-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'sponsored-badge';
+          badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل';
+          nameCell.insertBefore(badge, nameCell.firstChild);
+        }
+        showToast('تم تفعيل العرض المُموَّل - سيظهر بشكل مميز', 'success');
+      } else {
+        row.classList.remove('is-sponsored');
+        // Remove sponsored badge
+        const badge = nameCell.querySelector('.sponsored-badge');
+        if (badge) badge.remove();
+        showToast('تم إلغاء العرض المُموَّل', 'info');
+      }
+    }
+
+    // Update rank with automatic reordering
+    function updateRank(input) {
+      const table = input.closest('table');
+      const allInputs = Array.from(table.querySelectorAll('.rank-input'));
+      const totalItems = allInputs.length;
+      const newRank = parseInt(input.value);
+      
+      // Validate rank
+      if (newRank < 1) {
+        input.value = 1;
+        return updateRank(input);
+      }
+      if (newRank > totalItems) {
+        input.value = totalItems;
+        return updateRank(input);
+      }
+      
+      // Get old rank from data attribute
+      const oldRank = parseInt(input.dataset.oldRank || input.value);
+      
+      // Skip if rank didn't change
+      if (oldRank === newRank) return;
+      
+      // Reorder other items
+      allInputs.forEach(inp => {
+        if (inp === input) {
+          inp.value = newRank;
+          inp.dataset.oldRank = newRank;
+        } else {
+          const currentVal = parseInt(inp.value);
+          if (newRank < oldRank) {
+            // Moving up: shift items between newRank and oldRank down
+            if (currentVal >= newRank && currentVal < oldRank) {
+              inp.value = currentVal + 1;
+              inp.dataset.oldRank = currentVal + 1;
+            }
+          } else {
+            // Moving down: shift items between oldRank and newRank up
+            if (currentVal > oldRank && currentVal <= newRank) {
+              inp.value = currentVal - 1;
+              inp.dataset.oldRank = currentVal - 1;
+            }
+          }
+        }
+      });
+      
+      // Sort table rows by new ranks
+      sortTableByRank(table);
+      
+      showToast('تم تحديث الترتيب تلقائياً', 'success');
+    }
+    
+    // Sort table rows by rank
+    function sortTableByRank(table) {
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      
+      rows.sort((a, b) => {
+        const rankA = parseInt(a.querySelector('.rank-input').value);
+        const rankB = parseInt(b.querySelector('.rank-input').value);
+        return rankA - rankB;
+      });
+      
+      // Update row numbers and reorder
+      rows.forEach((row, index) => {
+        row.querySelector('td:first-child').textContent = index + 1;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        padding: 14px 20px;
+        background: ${type === 'success' ? '#22c55e' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+        color: white;
+        border-radius: 10px;
+        font-weight: 500;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Add toast animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(-100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(-100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize rank inputs with old values and event listeners
+    document.querySelectorAll('.rank-input').forEach(input => {
+      input.dataset.oldRank = input.value;
+      input.removeAttribute('onchange'); // Remove inline handler
+      input.addEventListener('change', function() {
+        updateRank(this);
+      });
+    });
+
+    // Pagination state
+    let currentPage = 1;
+    let pageSize = 10;
+    const totalItems = 48;
+
+    // Change page size
+    function changePageSize(size) {
+      pageSize = parseInt(size);
+      currentPage = 1; // Reset to first page
+      updatePagination();
+      showToast(`تم تغيير عدد العناصر إلى ${size}`, 'info');
+    }
+
+    // Go to specific page
+    function goToPage(page) {
+      const totalPages = Math.ceil(totalItems / pageSize);
+      
+      if (page === 'prev') {
+        if (currentPage > 1) currentPage--;
+      } else if (page === 'next') {
+        if (currentPage < totalPages) currentPage++;
+      } else {
+        currentPage = parseInt(page);
+      }
+      
+      updatePagination();
+    }
+
+    // Update pagination UI
+    function updatePagination() {
+      const totalPages = Math.ceil(totalItems / pageSize);
+      const start = (currentPage - 1) * pageSize + 1;
+      const end = Math.min(currentPage * pageSize, totalItems);
+      
+      // Update range display
+      document.getElementById('paginationRange').textContent = `${start}-${end}`;
+      
+      // Update prev/next buttons
+      document.getElementById('prevBtn').disabled = currentPage === 1;
+      document.getElementById('nextBtn').disabled = currentPage === totalPages;
+      
+      // Regenerate page buttons
+      const pagesContainer = document.getElementById('paginationPages');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      // Remove old page buttons (keep prev and next)
+      const oldButtons = pagesContainer.querySelectorAll('.pagination-btn:not(#prevBtn):not(#nextBtn), .pagination-dots');
+      oldButtons.forEach(btn => btn.remove());
+      
+      // Generate new page buttons
+      const pagesToShow = generatePageNumbers(currentPage, totalPages);
+      
+      pagesToShow.forEach(page => {
+        if (page === '...') {
+          const dots = document.createElement('span');
+          dots.className = 'pagination-dots';
+          dots.textContent = '...';
+          pagesContainer.insertBefore(dots, nextBtn);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'pagination-btn' + (page === currentPage ? ' active' : '');
+          btn.textContent = page;
+          btn.onclick = () => goToPage(page);
+          pagesContainer.insertBefore(btn, nextBtn);
+        }
+      });
+    }
+
+    // Generate page numbers to display
+    function generatePageNumbers(current, total) {
+      const pages = [];
+      
+      if (total <= 7) {
+        for (let i = 1; i <= total; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        
+        if (current > 3) pages.push('...');
+        
+        const start = Math.max(2, current - 1);
+        const end = Math.min(total - 1, current + 1);
+        
+        for (let i = start; i <= end; i++) pages.push(i);
+        
+        if (current < total - 2) pages.push('...');
+        
+        pages.push(total);
+      }
+      
+      return pages;
+    }
+
+    // Initialize pagination
+    updatePagination();
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        // Filter logic would go here
+      });
+    });
+  </script>
+</body>
+</html>
+

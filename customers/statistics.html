@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إحصائيات العملاء - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma-style table look (apply figma-table appearance to .table) ── */
+    .table-container .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table-container .table th {
+      padding: 18px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary, #40444c);
+      background: white;
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      white-space: nowrap;
+    }
+    .table-container .table td {
+      padding: 16px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      color: var(--figma-text-secondary, #40444c);
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      vertical-align: middle;
+    }
+    .table-container .table tbody tr {
+      transition: background-color 0.15s;
+    }
+    .table-container .table tbody tr:hover {
+      background: #fafbfc !important;
+    }
+    .table-container .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ── Page Header (Figma) ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Figma Stats ── */
+    .figma-stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .figma-stat-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 16px;
+    }
+    .figma-stat-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      flex: 1;
+    }
+    .figma-stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--figma-text-primary);
+      line-height: 1.4;
+    }
+    .figma-stat-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--figma-text-primary);
+      line-height: 1.5;
+    }
+    .figma-stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .figma-stat-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* ── Figma Card Overrides ── */
+    .card {
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <div>
+            <div class="page-header-title">إحصائيات العملاء</div>
+            <div class="page-header-desc">تحليل بيانات الشركات العميلة والموظفين</div>
+          </div>
+          <div class="figma-cta-group">
+            <select class="form-select" style="width: auto;">
+              <option>آخر 7 أيام</option>
+              <option selected>هذا الشهر</option>
+              <option>آخر 3 أشهر</option>
+              <option>هذا العام</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="figma-stats-row">
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">156</div>
+              <div class="figma-stat-label">إجمالي الشركات</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-teal); color: var(--figma-accent);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">311,280</div>
+              <div class="figma-stat-label">إجمالي الموظفين</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-purple); color: #7c6bc4;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">+12%</div>
+              <div class="figma-stat-label">نمو شهري</div>
+            </div>
+            <div class="figma-stat-icon" style="background: var(--figma-bg-yellow); color: #d4a017;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m19 9-5 5-4-4-3 3"/><path d="M3 3v18h18"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">نمو العملاء الشهري</h3>
+            </div>
+            <div class="card-body">
+              <canvas id="customersGrowthChart" height="280"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">توزيع الشركات حسب الخطة</h3>
+            </div>
+            <div class="card-body">
+              <canvas id="plansDistributionChart" height="280"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employees Distribution -->
+        <div class="card mb-6">
+          <div class="card-header">
+            <h3 class="card-title">توزيع الموظفين حسب القطاع</h3>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-cols-5 gap-4">
+              <div class="text-center p-4 bg-gray-50 rounded-xl">
+                <div class="text-2xl font-bold text-green-600 latin-nums mb-1">45%</div>
+                <div class="text-sm text-gray-600">الطاقة والمياه</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-xl">
+                <div class="text-2xl font-bold text-blue-600 latin-nums mb-1">20%</div>
+                <div class="text-sm text-gray-600">الاتصالات</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-xl">
+                <div class="text-2xl font-bold text-purple-600 latin-nums mb-1">15%</div>
+                <div class="text-sm text-gray-600">البنوك</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-xl">
+                <div class="text-2xl font-bold text-orange-600 latin-nums mb-1">12%</div>
+                <div class="text-sm text-gray-600">التجزئة</div>
+              </div>
+              <div class="text-center p-4 bg-gray-50 rounded-xl">
+                <div class="text-2xl font-bold text-gray-600 latin-nums mb-1">8%</div>
+                <div class="text-sm text-gray-600">أخرى</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Customers -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">أكثر الشركات نشاطاً</h3>
+            <a href="companies.html" class="btn btn-ghost btn-sm">عرض الكل</a>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الشركة</th>
+                  <th>الخطة</th>
+                  <th>عدد الموظفين</th>
+                  <th>النقاط الممنوحة</th>
+                  <th>النقاط المستخدمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="latin-nums">1</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #DCFCE7; color: #16A34A;">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أرامكو السعودية</div>
+                        <div class="table-user-email latin-nums">Aramco</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: linear-gradient(135deg, #A855F7, #7C3AED); color: white;">بلاتينيوم</span></td>
+                  <td class="latin-nums font-semibold">12,500</td>
+                  <td class="latin-nums">8.2M</td>
+                  <td class="latin-nums">6.5M</td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">2</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #DBEAFE; color: #2563EB;">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">شركة المياه الوطنية</div>
+                        <div class="table-user-email latin-nums">NWC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: linear-gradient(135deg, #FBBF24, #F59E0B); color: white;">ذهبي</span></td>
+                  <td class="latin-nums font-semibold">5,200</td>
+                  <td class="latin-nums">2.5M</td>
+                  <td class="latin-nums">1.8M</td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">3</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #FEF3C7; color: #D97706;">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">STC</div>
+                        <div class="table-user-email latin-nums">STC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: linear-gradient(135deg, #FBBF24, #F59E0B); color: white;">ذهبي</span></td>
+                  <td class="latin-nums font-semibold">8,000</td>
+                  <td class="latin-nums">4.5M</td>
+                  <td class="latin-nums">3.2M</td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">4</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #F3E8FF; color: #9333EA;">ك</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">شركة الكهرباء السعودية</div>
+                        <div class="table-user-email latin-nums">SEC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: linear-gradient(135deg, #9CA3AF, #6B7280); color: white;">فضي</span></td>
+                  <td class="latin-nums font-semibold">6,800</td>
+                  <td class="latin-nums">3.1M</td>
+                  <td class="latin-nums">2.0M</td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">5</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #FEE2E2; color: #DC2626;">ب</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">بنك الراجحي</div>
+                        <div class="table-user-email latin-nums">AlRajhi</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: linear-gradient(135deg, #A855F7, #7C3AED); color: white;">بلاتينيوم</span></td>
+                  <td class="latin-nums font-semibold">4,200</td>
+                  <td class="latin-nums">2.8M</td>
+                  <td class="latin-nums">2.5M</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../public/js/shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Customers Growth Chart
+      new Chart(document.getElementById('customersGrowthChart'), {
+        type: 'line',
+        data: {
+          labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو'],
+          datasets: [{
+            label: 'الشركات الجديدة',
+            data: [8, 12, 10, 15, 18, 22],
+            borderColor: '#22C55E',
+            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+            fill: true,
+            tension: 0.4
+          }, {
+            label: 'الموظفين الجدد (بالآلاف)',
+            data: [5, 8, 12, 18, 25, 32],
+            borderColor: '#3B82F6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' }, usePointStyle: true } } },
+          scales: { y: { beginAtZero: true, grid: { color: '#F3F4F6' } }, x: { grid: { display: false } } }
+        }
+      });
+
+      // Plans Distribution Chart
+      new Chart(document.getElementById('plansDistributionChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['بلاتينيوم', 'ذهبي', 'فضي', 'برونزي'],
+          datasets: [{
+            data: [25, 40, 25, 10],
+            backgroundColor: ['#A855F7', '#F59E0B', '#9CA3AF', '#CD7F32'],
+            borderWidth: 0,
+            cutout: '70%'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo' }, padding: 15, usePointStyle: true } } }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

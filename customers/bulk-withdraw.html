@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سحب نقاط جماعي - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+    .figma-btn-danger {
+      background: #dc2626;
+      color: white;
+      border: none;
+    }
+    .figma-btn-danger:hover {
+      background: #b91c1c;
+    }
+    .figma-btn-warning {
+      background: #d97706;
+      color: white;
+      border: none;
+    }
+    .figma-btn-warning:hover {
+      background: #b45309;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    .page-header {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .page-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .page-header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .page-header-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+    }
+    .page-header-icon svg {
+      color: #ea580c;
+    }
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+      margin-bottom: 4px;
+    }
+    .page-header p {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .warning-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .warning-banner svg {
+      color: #d97706;
+      flex-shrink: 0;
+    }
+    .warning-banner p {
+      font-size: 14px;
+      color: #92400e;
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+    .form-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .form-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .form-card-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .form-card-body {
+      padding: 24px;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-card-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+      margin-bottom: 4px;
+    }
+    .stat-card-label {
+      font-size: 12px;
+      color: var(--figma-text-secondary);
+    }
+    .stat-card.warning {
+      background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+      border-color: #fdba74;
+    }
+    .stat-card.warning .stat-card-value {
+      color: #c2410c;
+    }
+    .withdraw-type-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .withdraw-type-card {
+      padding: 16px;
+      border: 2px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .withdraw-type-card:hover {
+      border-color: #fdba74;
+      background: #fffbeb;
+    }
+    .withdraw-type-card.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .withdraw-type-card .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .withdraw-type-card .label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .sidebar-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .sidebar-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      font-weight: 600;
+      color: #111827;
+    }
+    .sidebar-card-body {
+      padding: 20px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      font-size: 14px;
+    }
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+    .summary-row .label {
+      color: #6b7280;
+    }
+    .summary-row .value {
+      font-weight: 600;
+      color: #111827;
+    }
+    .summary-row.total {
+      background: #fff7ed;
+      margin: 0 -20px -20px;
+      padding: 16px 20px;
+      border-radius: 0 0 16px 16px;
+    }
+    .summary-row.total .value {
+      font-size: 18px;
+      color: #c2410c;
+    }
+    .employee-filter-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .filter-card {
+      padding: 14px;
+      border: 2px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-card:hover {
+      border-color: #d1d5db;
+      background: #f9fafb;
+    }
+    .filter-card.active {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .filter-card .title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+    .filter-card .count {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .affected-employees {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .affected-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #111827;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .affected-list {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .affected-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .affected-item:last-child {
+      margin-bottom: 0;
+    }
+    .affected-item .info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .affected-item .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .affected-item .points {
+      font-weight: 600;
+      color: #c2410c;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="companies.html" class="text-gray-500 hover:text-gray-700">الشركات العميلة</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <a href="company-details.html?id=1" class="text-gray-500 hover:text-gray-700">شركة المياه الوطنية</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900">سحب نقاط جماعي</span>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-top">
+            <div class="page-header-info">
+              <div class="page-header-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>
+                </svg>
+              </div>
+              <div>
+                <h1>سحب نقاط جماعي</h1>
+                <p>سحب نقاط من أرصدة مجموعة من الموظفين</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="badge" style="background: #ffedd5; color: #c2410c;">شركة المياه الوطنية</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning Banner -->
+        <div class="warning-banner">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <p><strong>تنبيه:</strong> سحب النقاط سيؤثر على أرصدة الموظفين المحددين. تأكد من مراجعة التفاصيل قبل التنفيذ.</p>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-value latin-nums">1,250</div>
+            <div class="stat-card-label">إجمالي الموظفين</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value latin-nums">2,500,000</div>
+            <div class="stat-card-label">إجمالي النقاط</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-value latin-nums">2,000</div>
+            <div class="stat-card-label">متوسط الرصيد</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-card-value latin-nums" id="totalToWithdraw">0</div>
+            <div class="stat-card-label">سيتم سحبها</div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <!-- Main Form -->
+          <div>
+            <!-- Select Employees -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <h3>اختيار الموظفين</h3>
+              </div>
+              <div class="form-card-body">
+                <div class="employee-filter-cards">
+                  <div class="filter-card active" onclick="selectFilter(this, 'all', 1250)">
+                    <div class="title">جميع الموظفين</div>
+                    <div class="count latin-nums">1,250 موظف</div>
+                  </div>
+                  <div class="filter-card" onclick="selectFilter(this, 'inactive', 45)">
+                    <div class="title">غير النشطين</div>
+                    <div class="count latin-nums">45 موظف</div>
+                  </div>
+                  <div class="filter-card" onclick="selectFilter(this, 'expired', 120)">
+                    <div class="title">نقاط منتهية الصلاحية</div>
+                    <div class="count latin-nums">120 موظف</div>
+                  </div>
+                  <div class="filter-card" onclick="selectFilter(this, 'department', 85)">
+                    <div class="title">قسم محدد</div>
+                    <div class="count latin-nums">اختر القسم</div>
+                  </div>
+                </div>
+
+                <div class="form-group" id="departmentSelect" style="display: none;">
+                  <label class="form-label">اختر القسم</label>
+                  <select class="form-select" onchange="updateDepartmentCount(this)">
+                    <option value="">اختر القسم</option>
+                    <option value="85">تقنية المعلومات (85 موظف)</option>
+                    <option value="120">المالية (120 موظف)</option>
+                    <option value="200">الموارد البشرية (200 موظف)</option>
+                  </select>
+                </div>
+
+                <!-- Affected Employees Preview -->
+                <div class="affected-employees">
+                  <div class="affected-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    معاينة الموظفين المتأثرين
+                  </div>
+                  <div class="affected-list">
+                    <div class="affected-item">
+                      <div class="info">
+                        <div class="avatar">أ</div>
+                        <span>أحمد محمد الشهري</span>
+                      </div>
+                      <span class="points latin-nums">-100</span>
+                    </div>
+                    <div class="affected-item">
+                      <div class="info">
+                        <div class="avatar">س</div>
+                        <span>سارة خالد العمري</span>
+                      </div>
+                      <span class="points latin-nums">-100</span>
+                    </div>
+                    <div class="affected-item">
+                      <div class="info">
+                        <div class="avatar">م</div>
+                        <span>محمد عبدالله القحطاني</span>
+                      </div>
+                      <span class="points latin-nums">-100</span>
+                    </div>
+                    <div class="affected-item">
+                      <div class="info">
+                        <div class="avatar">ف</div>
+                        <span>فهد سعيد المطيري</span>
+                      </div>
+                      <span class="points latin-nums">-100</span>
+                    </div>
+                    <div class="affected-item">
+                      <div class="info">
+                        <div class="avatar">ن</div>
+                        <span>نوف عبدالرحمن العتيبي</span>
+                      </div>
+                      <span class="points latin-nums">-100</span>
+                    </div>
+                  </div>
+                  <div class="text-center text-sm text-gray-500 mt-3 latin-nums">
+                    وأكثر من 1,245 موظف آخر...
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Withdraw Details -->
+            <div class="form-card">
+              <div class="form-card-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>
+                </svg>
+                <h3>تفاصيل السحب</h3>
+              </div>
+              <div class="form-card-body">
+                <div class="form-group">
+                  <label class="form-label">نوع السحب</label>
+                  <div class="withdraw-type-cards">
+                    <div class="withdraw-type-card active" onclick="selectWithdrawType(this, 'fixed')">
+                      <div class="value">100</div>
+                      <div class="label">مبلغ ثابت</div>
+                    </div>
+                    <div class="withdraw-type-card" onclick="selectWithdrawType(this, 'percentage')">
+                      <div class="value">50%</div>
+                      <div class="label">نسبة مئوية</div>
+                    </div>
+                    <div class="withdraw-type-card" onclick="selectWithdrawType(this, 'all')">
+                      <div class="value">100%</div>
+                      <div class="label">جميع النقاط</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" id="amountInput">
+                  <label class="form-label">عدد النقاط للسحب من كل موظف</label>
+                  <input type="number" class="form-input latin-nums" placeholder="100" id="withdrawAmount" value="100" oninput="calculateWithdraw()" style="font-size: 18px;">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">سبب السحب <span class="text-red-500">*</span></label>
+                  <select class="form-select" id="withdrawReason">
+                    <option value="">اختر السبب</option>
+                    <option value="expiry">انتهاء صلاحية النقاط</option>
+                    <option value="subscription">انتهاء الاشتراك</option>
+                    <option value="adjustment">تعديل رصيد</option>
+                    <option value="refund">استرداد</option>
+                    <option value="other">أخرى</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">ملاحظات</label>
+                  <textarea class="form-textarea" rows="3" placeholder="أضف ملاحظات توضيحية للسحب..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div>
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-inline-end: 8px;">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                </svg>
+                ملخص العملية
+              </div>
+              <div class="sidebar-card-body">
+                <div class="summary-row">
+                  <span class="label">الشركة</span>
+                  <span class="value">شركة المياه الوطنية</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">عدد الموظفين</span>
+                  <span class="value latin-nums" id="summaryEmployees">1,250</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">نوع السحب</span>
+                  <span class="value" id="summaryType">مبلغ ثابت</span>
+                </div>
+                <div class="summary-row">
+                  <span class="label">القيمة لكل موظف</span>
+                  <span class="value latin-nums" id="summaryPerEmployee">100</span>
+                </div>
+                <div class="summary-row total">
+                  <span class="label">إجمالي السحب</span>
+                  <span class="value latin-nums" id="summaryTotal">125,000</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">إشعارات</div>
+              <div class="sidebar-card-body">
+                <label class="flex items-center gap-3 cursor-pointer mb-3">
+                  <input type="checkbox">
+                  <span class="text-sm">إشعار الموظفين بالسحب</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input type="checkbox" checked>
+                  <span class="text-sm">إرسال تقرير للإدارة</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-3 mt-4">
+              <button class="figma-btn figma-btn-warning w-full" onclick="executeWithdraw()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+                تنفيذ السحب
+              </button>
+              <a href="company-details.html?id=1" class="figma-btn figma-btn-outline w-full">إلغاء</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    let selectedEmployees = 1250;
+    let withdrawType = 'fixed';
+    
+    function selectFilter(el, type, count) {
+      document.querySelectorAll('.filter-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selectedEmployees = count;
+      
+      document.getElementById('departmentSelect').style.display = type === 'department' ? 'block' : 'none';
+      document.getElementById('summaryEmployees').textContent = count.toLocaleString();
+      calculateWithdraw();
+    }
+    
+    function updateDepartmentCount(select) {
+      if (select.value) {
+        selectedEmployees = parseInt(select.value);
+        document.getElementById('summaryEmployees').textContent = selectedEmployees.toLocaleString();
+        calculateWithdraw();
+      }
+    }
+    
+    function selectWithdrawType(el, type) {
+      document.querySelectorAll('.withdraw-type-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      withdrawType = type;
+      
+      document.getElementById('amountInput').style.display = type === 'all' ? 'none' : 'block';
+      
+      if (type === 'fixed') {
+        document.getElementById('summaryType').textContent = 'مبلغ ثابت';
+      } else if (type === 'percentage') {
+        document.getElementById('summaryType').textContent = 'نسبة مئوية';
+      } else {
+        document.getElementById('summaryType').textContent = 'جميع النقاط';
+      }
+      
+      calculateWithdraw();
+    }
+    
+    function calculateWithdraw() {
+      let amount = parseInt(document.getElementById('withdrawAmount').value) || 0;
+      let total = 0;
+      
+      if (withdrawType === 'all') {
+        total = 2500000; // Total points
+        amount = 'الكل';
+      } else if (withdrawType === 'percentage') {
+        total = Math.round(2500000 * (amount / 100));
+      } else {
+        total = amount * selectedEmployees;
+      }
+      
+      document.getElementById('totalToWithdraw').textContent = total.toLocaleString();
+      document.getElementById('summaryPerEmployee').textContent = amount.toLocaleString ? amount.toLocaleString() : amount;
+      document.getElementById('summaryTotal').textContent = total.toLocaleString();
+      
+      // Update affected list
+      document.querySelectorAll('.affected-item .points').forEach(el => {
+        el.textContent = withdrawType === 'all' ? 'الكل' : `-${amount}`;
+      });
+    }
+    
+    function executeWithdraw() {
+      const reason = document.getElementById('withdrawReason').value;
+      if (!reason) {
+        showToast('يرجى اختيار سبب السحب', 'error');
+        return;
+      }
+      
+      const total = document.getElementById('summaryTotal').textContent;
+      showToast(`تم سحب ${total} نقطة من ${selectedEmployees.toLocaleString()} موظف`, 'warning');
+      setTimeout(() => window.location.href = 'company-details.html?id=1', 2000);
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#00ce8b';
+      if (type === 'error') toast.style.background = '#ef4444';
+      if (type === 'warning') toast.style.background = '#f59e0b';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+    
+    // Initial calculation
+    calculateWithdraw();
+  </script>
+</body>
+</html>
+

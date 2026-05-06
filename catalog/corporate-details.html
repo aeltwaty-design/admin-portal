@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الشركة - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #6b7280;
+      font-size: 14px;
+      text-decoration: none;
+      margin-bottom: 16px;
+      transition: color 0.2s;
+    }
+    .back-link:hover {
+      color: #2563eb;
+    }
+    .corporate-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    .corporate-logo-lg {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+    }
+    .corporate-info h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .corporate-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+    .corporate-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .corporate-actions {
+      margin-right: auto;
+      display: flex;
+      gap: 12px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .status-badge.active {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .status-badge.inactive {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .tabs-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .tabs-header {
+      display: flex;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 24px;
+    }
+    .tab-btn {
+      padding: 16px 24px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #6b7280;
+      border: none;
+      background: none;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .tab-btn:hover {
+      color: #111827;
+    }
+    .tab-btn.active {
+      color: #2563eb;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #2563eb;
+      border-radius: 3px 3px 0 0;
+    }
+    .tab-btn .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      margin-right: 8px;
+      background: #f3f4f6;
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 11px;
+    }
+    .tab-btn.active .count {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    .tab-content {
+      display: none;
+      padding: 24px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .status-toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .status-toggle.active {
+      background: #22c55e;
+    }
+    .status-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .status-toggle.active::after {
+      left: 22px;
+    }
+    .rank-input {
+      width: 60px;
+      padding: 6px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .rank-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .rank-input::-webkit-inner-spin-button,
+    .rank-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .entity-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #6b7280;
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .type-badge.offer {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+    .type-badge.voucher {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .type-badge.affiliate {
+      background: #f3e8ff;
+      color: #7c3aed;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+    }
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    /* Sponsored Styles */
+    .sponsored-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .sponsored-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #d1d5db;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      background: white;
+    }
+    .sponsored-checkbox.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #d97706;
+    }
+    .sponsored-checkbox svg {
+      display: none;
+      width: 12px;
+      height: 12px;
+      stroke: white;
+      stroke-width: 3;
+    }
+    .sponsored-checkbox.active svg {
+      display: block;
+    }
+    tr.is-sponsored {
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 50%, #fffbeb 100%);
+      position: relative;
+    }
+    tr.is-sponsored::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      border-radius: 0 4px 4px 0;
+    }
+    .sponsored-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+    .sponsored-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Back Link -->
+        <a href="corporates.html" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+          العودة إلى قائمة الكوربريت
+        </a>
+
+        <!-- Corporate Header -->
+        <div class="corporate-header">
+          <div class="corporate-logo-lg" style="background: linear-gradient(135deg, #036635, #00704A);">S</div>
+          <div class="corporate-info">
+            <h1>ستاربكس</h1>
+            <div class="corporate-meta">
+              <span class="latin-nums">Starbucks</span>
+              <span>•</span>
+              <span>مقاهي</span>
+              <span>•</span>
+              <span class="status-badge active">
+                <span class="status-dot"></span>
+                نشط
+              </span>
+            </div>
+          </div>
+          <div class="corporate-actions">
+            <div class="text-sm text-gray-500" style="display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.24 7.76-2.83 2.83"/><path d="M20 12h-4"/><path d="m16.24 16.24-2.83-2.83"/><path d="M12 20v-4"/><path d="m7.76 16.24 2.83-2.83"/><path d="M4 12h4"/><path d="m7.76 7.76 2.83 2.83"/></svg>
+              متزامن من Seller Center
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid gap-4 mb-6" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">12</div>
+              <div class="stats-card-label">التجار</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">45</div>
+              <div class="stats-card-label">العروض</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">18</div>
+              <div class="stats-card-label">القسائم</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><path d="m3 9 2.45-4.9A2 2 0 0 1 7.24 3h9.52a2 2 0 0 1 1.8 1.1L21 9"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">28</div>
+              <div class="stats-card-label">المتاجر</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs Container -->
+        <div class="tabs-container">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="retailers">
+              التجار
+              <span class="count latin-nums">12</span>
+            </button>
+            <button class="tab-btn" data-tab="offers">
+              العروض
+              <span class="count latin-nums">45</span>
+            </button>
+            <button class="tab-btn" data-tab="vouchers">
+              القسائم
+              <span class="count latin-nums">18</span>
+            </button>
+          </div>
+
+          <!-- Retailers Tab -->
+          <div class="tab-content active" id="retailers-tab">
+            <div class="section-header">
+              <h3>التجار التابعون</h3>
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>التاجر</th>
+                    <th>النوع</th>
+                    <th>المتاجر</th>
+                    <th>الحالة</th>
+                    <th style="width: 80px;">الترتيب</th>
+                    <th style="width: 80px;">عمليات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        <div class="entity-logo" style="background: #036635; color: white;">S</div>
+                        <div>
+                          <div class="font-medium">ستاربكس كوفي</div>
+                          <div class="text-sm text-gray-500 latin-nums">Starbucks Coffee</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="type-badge offer">عروض</span></td>
+                    <td class="latin-nums">42</td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="1" min="1">
+                    </td>
+                    <td>
+                      <a href="retailer-details.html" class="btn btn-ghost btn-icon sm" title="عرض التفاصيل">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        <div class="entity-logo" style="background: #1e3932; color: #00a862;">R</div>
+                        <div>
+                          <div class="font-medium">ستاربكس ريزيرف</div>
+                          <div class="text-sm text-gray-500 latin-nums">Starbucks Reserve</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="type-badge voucher">قسائم</span></td>
+                    <td class="latin-nums">8</td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="2" min="1">
+                    </td>
+                    <td>
+                      <a href="retailer-details.html" class="btn btn-ghost btn-icon sm" title="عرض التفاصيل">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="flex items-center gap-3">
+                        <div class="entity-logo" style="background: #f3e8ff; color: #7c3aed;">T</div>
+                        <div>
+                          <div class="font-medium">تيفانا</div>
+                          <div class="text-sm text-gray-500 latin-nums">Teavana</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="type-badge affiliate">تابع</span></td>
+                    <td class="latin-nums">5</td>
+                    <td>
+                      <div class="status-toggle" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="3" min="1">
+                    </td>
+                    <td>
+                      <a href="retailer-details.html" class="btn btn-ghost btn-icon sm" title="عرض التفاصيل">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Offers Tab -->
+          <div class="tab-content" id="offers-tab">
+            <div class="section-header">
+              <h3>العروض</h3>
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>العرض</th>
+                    <th>التاجر</th>
+                    <th>الخصم</th>
+                    <th>الحالة</th>
+                    <th style="width: 90px;">مُموَّل</th>
+                    <th style="width: 80px;">الترتيب</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-sponsored">
+                    <td>
+                      <div class="font-medium">اشتري 2 واحصل على 1 مجاناً <span class="sponsored-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل</span></div>
+                      <div class="text-sm text-gray-500">صالح حتى: 2026-03-15</div>
+                    </td>
+                    <td class="text-sm">ستاربكس كوفي</td>
+                    <td><span class="badge" style="background: #dcfce7; color: #16a34a;">2+1</span></td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox active">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="1" min="1">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="font-medium">خصم 30% على المشروبات الباردة</div>
+                      <div class="text-sm text-gray-500">صالح حتى: 2026-02-28</div>
+                    </td>
+                    <td class="text-sm">ستاربكس كوفي</td>
+                    <td><span class="badge" style="background: #dbeafe; color: #1d4ed8;">30%</span></td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="2" min="1">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="font-medium">نقاط مضاعفة على الفرابتشينو</div>
+                      <div class="text-sm text-gray-500">صالح حتى: 2026-04-01</div>
+                    </td>
+                    <td class="text-sm">ستاربكس ريزيرف</td>
+                    <td><span class="badge" style="background: #fef3c7; color: #92400e;">x2</span></td>
+                    <td>
+                      <div class="status-toggle" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="3" min="1">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="font-medium">توصيل مجاني للطلبات فوق 50 ريال</div>
+                      <div class="text-sm text-gray-500">صالح حتى: 2026-05-01</div>
+                    </td>
+                    <td class="text-sm">ستاربكس كوفي</td>
+                    <td><span class="badge" style="background: #dcfce7; color: #16a34a;">مجاني</span></td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="4" min="1">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Vouchers Tab -->
+          <div class="tab-content" id="vouchers-tab">
+            <div class="section-header">
+              <h3>القسائم</h3>
+            </div>
+            <div class="table-container">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>القسيمة</th>
+                    <th>التاجر</th>
+                    <th>القيمة</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                    <th style="width: 90px;">مُموَّل</th>
+                    <th style="width: 80px;">الترتيب</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-sponsored">
+                    <td>
+                      <div class="font-medium">قسيمة قهوة مجانية <span class="sponsored-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل</span></div>
+                      <div class="text-sm text-gray-500">صالحة حتى: 2026-06-30</div>
+                    </td>
+                    <td class="text-sm">ستاربكس كوفي</td>
+                    <td><span class="badge latin-nums" style="background: #dcfce7; color: #16a34a;">25 ر.س</span></td>
+                    <td class="latin-nums">500</td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox active">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="1" min="1">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="font-medium">قسيمة فرابتشينو</div>
+                      <div class="text-sm text-gray-500">صالحة حتى: 2026-05-15</div>
+                    </td>
+                    <td class="text-sm">ستاربكس كوفي</td>
+                    <td><span class="badge latin-nums" style="background: #dbeafe; color: #1d4ed8;">30 ر.س</span></td>
+                    <td class="latin-nums">320</td>
+                    <td>
+                      <div class="status-toggle active" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="2" min="1">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="font-medium">قسيمة حلويات</div>
+                      <div class="text-sm text-gray-500">صالحة حتى: 2026-04-20</div>
+                    </td>
+                    <td class="text-sm">ستاربكس ريزيرف</td>
+                    <td><span class="badge latin-nums" style="background: #fef3c7; color: #92400e;">20 ر.س</span></td>
+                    <td class="latin-nums">150</td>
+                    <td>
+                      <div class="status-toggle" onclick="toggleStatus(this)"></div>
+                    </td>
+                    <td>
+                      <div class="sponsored-toggle" onclick="toggleSponsored(this)">
+                        <div class="sponsored-checkbox">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <input type="number" class="rank-input latin-nums" value="3" min="1">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const tabId = this.dataset.tab;
+        
+        // Update buttons
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Update content
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(tabId + '-tab').classList.add('active');
+      });
+    });
+
+    // Toggle status
+    function toggleStatus(element) {
+      element.classList.toggle('active');
+      const isActive = element.classList.contains('active');
+      showToast(isActive ? 'تم التفعيل' : 'تم التعطيل', isActive ? 'success' : 'warning');
+    }
+
+    // Toggle sponsored flag
+    function toggleSponsored(element) {
+      const checkbox = element.querySelector('.sponsored-checkbox');
+      const row = element.closest('tr');
+      const nameCell = row.querySelector('.font-medium');
+      
+      checkbox.classList.toggle('active');
+      const isSponsored = checkbox.classList.contains('active');
+      
+      if (isSponsored) {
+        row.classList.add('is-sponsored');
+        // Add sponsored badge if not exists
+        if (!nameCell.querySelector('.sponsored-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'sponsored-badge';
+          badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>مُموَّل';
+          nameCell.appendChild(badge);
+        }
+        showToast('تم تفعيل العرض المُموَّل - سيظهر بشكل مميز', 'success');
+      } else {
+        row.classList.remove('is-sponsored');
+        // Remove sponsored badge
+        const badge = nameCell.querySelector('.sponsored-badge');
+        if (badge) badge.remove();
+        showToast('تم إلغاء العرض المُموَّل', 'info');
+      }
+    }
+
+    // Update rank with automatic reordering (within current tab's table)
+    function updateRank(input) {
+      const table = input.closest('table');
+      const allInputs = Array.from(table.querySelectorAll('.rank-input'));
+      const totalItems = allInputs.length;
+      const newRank = parseInt(input.value);
+      
+      // Validate rank
+      if (newRank < 1) {
+        input.value = 1;
+        return updateRank(input);
+      }
+      if (newRank > totalItems) {
+        input.value = totalItems;
+        return updateRank(input);
+      }
+      
+      // Get current ranks with their old values (stored in data attribute)
+      const oldRank = parseInt(input.dataset.oldRank || input.value);
+      
+      // Skip if rank didn't change
+      if (oldRank === newRank) return;
+      
+      // Reorder other items
+      allInputs.forEach(inp => {
+        if (inp === input) {
+          inp.value = newRank;
+          inp.dataset.oldRank = newRank;
+        } else {
+          const currentVal = parseInt(inp.value);
+          if (newRank < oldRank) {
+            // Moving up: shift items between newRank and oldRank down
+            if (currentVal >= newRank && currentVal < oldRank) {
+              inp.value = currentVal + 1;
+              inp.dataset.oldRank = currentVal + 1;
+            }
+          } else {
+            // Moving down: shift items between oldRank and newRank up
+            if (currentVal > oldRank && currentVal <= newRank) {
+              inp.value = currentVal - 1;
+              inp.dataset.oldRank = currentVal - 1;
+            }
+          }
+        }
+      });
+      
+      // Sort table rows by new ranks
+      sortTableByRank(table);
+      
+      showToast('تم تحديث الترتيب تلقائياً', 'success');
+    }
+    
+    // Sort table rows by rank
+    function sortTableByRank(table) {
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      
+      rows.sort((a, b) => {
+        const rankA = parseInt(a.querySelector('.rank-input')?.value || 999);
+        const rankB = parseInt(b.querySelector('.rank-input')?.value || 999);
+        return rankA - rankB;
+      });
+      
+      rows.forEach(row => tbody.appendChild(row));
+    }
+    
+    // Initialize old rank values
+    document.querySelectorAll('.rank-input').forEach(input => {
+      input.dataset.oldRank = input.value;
+      input.addEventListener('change', function() {
+        updateRank(this);
+      });
+    });
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        left: 20px;
+        padding: 14px 20px;
+        background: ${type === 'success' ? '#22c55e' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+        color: white;
+        border-radius: 10px;
+        font-weight: 500;
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Add animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(-100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(-100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
+

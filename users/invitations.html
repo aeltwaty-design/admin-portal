@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدعوات - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-tab:hover {
+      color: #374151;
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .filter-tab.active {
+      background: white;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .filter-tab .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-right: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #6b7280;
+      border-radius: 10px;
+    }
+    .filter-tab.active .badge-count {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    
+    /* Export Dropdown */
+    .export-dropdown {
+      position: relative;
+    }
+    .export-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      min-width: 150px;
+      z-index: 100;
+      display: none;
+    }
+    .export-dropdown.open .export-menu {
+      display: block;
+    }
+    .export-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .export-menu-item:hover {
+      background: #f3f4f6;
+    }
+    .export-menu-item:first-child {
+      border-radius: 8px 8px 0 0;
+    }
+    .export-menu-item:last-child {
+      border-radius: 0 0 8px 8px;
+    }
+    .export-menu-item svg {
+      width: 16px;
+      height: 16px;
+      color: #6b7280;
+    }
+
+    /* Table Row Clickable */
+    .table tbody tr {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .table tbody tr:hover {
+      background: #f9fafb;
+    }
+    
+    /* Action Button */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .action-btn.primary:hover {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    .action-btn.danger:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    /* Invitation Code */
+    .invite-code {
+      font-family: 'Courier New', monospace;
+      background: #f3f4f6;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">الدعوات</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة جميع دعوات الشركات والموظفين في النظام</p>
+          </div>
+          <div class="flex gap-3">
+            <div class="export-dropdown" id="exportDropdown">
+              <button class="btn btn-outline" onclick="toggleExportMenu()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                تصدير
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="export-menu">
+                <div class="export-menu-item" onclick="exportData('csv')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  تصدير CSV
+                </div>
+                <div class="export-menu-item" onclick="exportData('excel')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  تصدير Excel
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">15,200</div>
+              <div class="stats-card-label">إجمالي الدعوات</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">8,500</div>
+              <div class="stats-card-label">مقبولة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">4,200</div>
+              <div class="stats-card-label">معلقة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">2,500</div>
+              <div class="stats-card-label">منتهية / مرفوضة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invitations Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="all">
+                الكل
+                <span class="badge-count latin-nums">15,200</span>
+              </button>
+              <button class="filter-tab" data-filter="accepted">
+                مقبولة
+                <span class="badge-count latin-nums">8,500</span>
+              </button>
+              <button class="filter-tab" data-filter="pending">
+                معلقة
+                <span class="badge-count latin-nums">4,200</span>
+              </button>
+              <button class="filter-tab" data-filter="expired">
+                منتهية
+                <span class="badge-count latin-nums">2,500</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <select class="form-select" style="width: 180px;">
+                <option value="">جميع الشركات</option>
+                <option>شركة المياه الوطنية</option>
+                <option>أرامكو السعودية</option>
+                <option>STC</option>
+                <option>سابك</option>
+                <option>نيوم</option>
+              </select>
+              <select class="form-select" style="width: 140px;">
+                <option value="">نوع الدعوة</option>
+                <option>شركة جديدة</option>
+                <option>موظف جديد</option>
+              </select>
+              <div class="header-search" style="width: 220px;">
+                <input type="text" class="header-search-input" placeholder="بحث...">
+                <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>المرسل</th>
+                  <th>الشركة</th>
+                  <th>المستلم</th>
+                  <th>كود الدعوة</th>
+                  <th>نوع الدعوة</th>
+                  <th>تاريخ الإرسال</th>
+                  <th>الحالة</th>
+                  <th style="width: 100px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr onclick="viewInvitationDetails(1)">
+                  <td class="latin-nums text-center">1</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #1e40af;">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أحمد محمد</div>
+                        <div class="table-user-email latin-nums">ahmed@nwc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>شركة المياه الوطنية</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #047857;">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سعاد خالد</div>
+                        <div class="table-user-email latin-nums">suad@email.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="invite-code latin-nums">INV-A5K9X2</span></td>
+                  <td><span class="badge" style="background: #dbeafe; color: #1d4ed8;">موظف جديد</span></td>
+                  <td class="latin-nums">15/01/2024</td>
+                  <td><span class="badge badge-success">مقبولة</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <button class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation(); viewInvitationDetails(1)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button class="action-btn" title="إعادة إرسال" onclick="event.stopPropagation(); resendInvitation(1)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="viewInvitationDetails(2)">
+                  <td class="latin-nums text-center">2</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #7c3aed;">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">محمد علي</div>
+                        <div class="table-user-email latin-nums">mohammed@stc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>STC</td>
+                  <td>
+                    <span class="text-gray-400">—</span>
+                  </td>
+                  <td><span class="invite-code latin-nums">INV-B8M3Y7</span></td>
+                  <td><span class="badge" style="background: #dbeafe; color: #1d4ed8;">موظف جديد</span></td>
+                  <td class="latin-nums">14/01/2024</td>
+                  <td><span class="badge badge-warning">معلقة</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <button class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation(); viewInvitationDetails(2)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button class="action-btn" title="إعادة إرسال" onclick="event.stopPropagation(); resendInvitation(2)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="viewInvitationDetails(3)">
+                  <td class="latin-nums text-center">3</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #dc2626;">ف</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">فاطمة أحمد</div>
+                        <div class="table-user-email latin-nums">fatima@sabic.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>سابك</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #0891b2;">ع</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">عمر سعيد</div>
+                        <div class="table-user-email latin-nums">omar@email.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="invite-code latin-nums">INV-C2N7P4</span></td>
+                  <td><span class="badge" style="background: #dbeafe; color: #1d4ed8;">موظف جديد</span></td>
+                  <td class="latin-nums">12/01/2024</td>
+                  <td><span class="badge badge-success">مقبولة</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <button class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation(); viewInvitationDetails(3)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button class="action-btn" title="إعادة إرسال" onclick="event.stopPropagation(); resendInvitation(3)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="viewInvitationDetails(4)">
+                  <td class="latin-nums text-center">4</td>
+                  <td>
+                    <span class="text-gray-500">النظام</span>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #ea580c;">ش</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">شركة التقنية المتقدمة</div>
+                        <div class="table-user-email latin-nums">info@advtech.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="invite-code latin-nums">INV-D9K2L8</span></td>
+                  <td><span class="badge" style="background: #fef3c7; color: #92400e;">شركة جديدة</span></td>
+                  <td class="latin-nums">10/01/2024</td>
+                  <td><span class="badge badge-warning">معلقة</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <button class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation(); viewInvitationDetails(4)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button class="action-btn" title="إعادة إرسال" onclick="event.stopPropagation(); resendInvitation(4)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="viewInvitationDetails(5)">
+                  <td class="latin-nums text-center">5</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #0891b2;">ع</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">عبدالله محمد</div>
+                        <div class="table-user-email latin-nums">abdullah@neom.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>نيوم</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #6366f1;">ر</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">رنا سعد</div>
+                        <div class="table-user-email latin-nums">rana@email.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="invite-code latin-nums">INV-E5P8Q1</span></td>
+                  <td><span class="badge" style="background: #dbeafe; color: #1d4ed8;">موظف جديد</span></td>
+                  <td class="latin-nums">08/01/2024</td>
+                  <td><span class="badge" style="background: #fee2e2; color: #dc2626;">منتهية</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <button class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation(); viewInvitationDetails(5)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button class="action-btn" title="إعادة إرسال" onclick="event.stopPropagation(); resendInvitation(5)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="card-footer">
+            <div class="pagination" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280;">
+                <span>عرض</span>
+                <select class="form-select" style="padding: 6px 10px; width: auto;">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <span>عنصر</span>
+              </div>
+              <span style="font-size: 14px; color: #6b7280;">
+                <span class="latin-nums">1-10</span> من <span class="latin-nums">15,200</span>
+              </span>
+              <div class="pagination-pages">
+                <button class="pagination-btn" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <span style="padding: 0 8px; color: #9ca3af;">...</span>
+                <button class="pagination-btn latin-nums">1,520</button>
+                <button class="pagination-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Export dropdown
+    function toggleExportMenu() {
+      document.getElementById('exportDropdown').classList.toggle('open');
+    }
+
+    function exportData(format) {
+      showToast(`جاري تصدير البيانات بصيغة ${format.toUpperCase()}...`, 'success');
+      document.getElementById('exportDropdown').classList.remove('open');
+    }
+
+    // View invitation details
+    function viewInvitationDetails(id) {
+      showToast('جاري تحميل تفاصيل الدعوة...', 'info');
+      // In real app, navigate to details page or open modal
+    }
+
+    // Resend invitation
+    function resendInvitation(id) {
+      showToast('تم إعادة إرسال الدعوة بنجاح', 'success');
+    }
+
+    // Close dropdown on click outside
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('exportDropdown');
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' : 
+            '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

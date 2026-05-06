@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سجل سحب النقاط - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .filter-tab {
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #e5e7eb;
+      background: white;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-tab:hover {
+      border-color: #22c55e;
+      color: #16a34a;
+    }
+    .filter-tab.active {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: white;
+    }
+    .filter-tab .count {
+      background: rgba(0,0,0,0.1);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-right: 8px;
+    }
+    .filter-tab.active .count {
+      background: rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">سجل سحب النقاط</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة طلبات سحب النقاط من الموظفين</p>
+          </div>
+          <div class="flex gap-3">
+            <button class="btn btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              تصدير
+            </button>
+            <button class="btn btn-primary" onclick="processSelected()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              معالجة المحدد
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">45</div>
+              <div class="stats-card-label">طلبات معلقة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">1,250</div>
+              <div class="stats-card-label">تمت الموافقة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">23</div>
+              <div class="stats-card-label">مرفوضة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">2.5M</div>
+              <div class="stats-card-label">إجمالي المسحوب</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+          <button class="filter-tab active">الكل <span class="count latin-nums">1,318</span></button>
+          <button class="filter-tab">معلق <span class="count latin-nums">45</span></button>
+          <button class="filter-tab">تمت الموافقة <span class="count latin-nums">1,250</span></button>
+          <button class="filter-tab">مرفوض <span class="count latin-nums">23</span></button>
+        </div>
+
+        <!-- Withdrawals Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">قائمة الطلبات</h3>
+            <div class="header-search" style="width: 250px;">
+              <input type="text" class="header-search-input" placeholder="بحث...">
+              <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/></svg>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" onclick="toggleAll(this)"></th>
+                  <th>رقم الطلب</th>
+                  <th>الموظف</th>
+                  <th>الشركة</th>
+                  <th>النقاط</th>
+                  <th>القيمة (ر.س)</th>
+                  <th>التاريخ</th>
+                  <th>الحالة</th>
+                  <th>عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td class="latin-nums">#WD-0045</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أحمد محمد</div>
+                        <div class="table-user-email latin-nums">ahmed@nwc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>شركة المياه الوطنية</td>
+                  <td class="latin-nums font-semibold">5,000</td>
+                  <td class="latin-nums font-semibold">500</td>
+                  <td class="latin-nums">22/01/2026</td>
+                  <td><span class="badge badge-warning">معلق</span></td>
+                  <td>
+                    <div class="flex gap-2">
+                      <button class="btn btn-ghost btn-sm" style="color: #16a34a;" onclick="approveRequest()">قبول</button>
+                      <button class="btn btn-ghost btn-sm" style="color: #dc2626;" onclick="rejectRequest()">رفض</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td class="latin-nums">#WD-0044</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سارة أحمد</div>
+                        <div class="table-user-email latin-nums">sara@sec.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>شركة الكهرباء</td>
+                  <td class="latin-nums font-semibold">2,500</td>
+                  <td class="latin-nums font-semibold">250</td>
+                  <td class="latin-nums">22/01/2026</td>
+                  <td><span class="badge badge-warning">معلق</span></td>
+                  <td>
+                    <div class="flex gap-2">
+                      <button class="btn btn-ghost btn-sm" style="color: #16a34a;">قبول</button>
+                      <button class="btn btn-ghost btn-sm" style="color: #dc2626;">رفض</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td class="latin-nums">#WD-0043</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">خ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">خالد العتيبي</div>
+                        <div class="table-user-email latin-nums">khaled@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>أرامكو السعودية</td>
+                  <td class="latin-nums font-semibold">10,000</td>
+                  <td class="latin-nums font-semibold">1,000</td>
+                  <td class="latin-nums">21/01/2026</td>
+                  <td><span class="badge badge-success">تمت الموافقة</span></td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm">عرض</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td class="latin-nums">#WD-0042</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">ف</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">فاطمة السعيد</div>
+                        <div class="table-user-email latin-nums">fatima@nwc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>شركة المياه الوطنية</td>
+                  <td class="latin-nums font-semibold">1,500</td>
+                  <td class="latin-nums font-semibold">150</td>
+                  <td class="latin-nums">21/01/2026</td>
+                  <td><span class="badge" style="background: #FEE2E2; color: #DC2626;">مرفوض</span></td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm">عرض</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-500">عرض 1-4 من 1,318 طلب</div>
+              <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm" disabled>السابق</button>
+                <button class="btn btn-outline btn-sm">التالي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    function toggleAll(checkbox) {
+      document.querySelectorAll('tbody input[type="checkbox"]').forEach(cb => cb.checked = checkbox.checked);
+    }
+    function processSelected() {
+      alert('سيتم معالجة الطلبات المحددة');
+    }
+    function approveRequest() {
+      alert('تمت الموافقة على الطلب');
+    }
+    function rejectRequest() {
+      alert('تم رفض الطلب');
+    }
+  </script>
+</body>
+</html>
+

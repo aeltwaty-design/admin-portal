@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مديري بوابة العملاء - ولاء بلس</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma-style table look (apply figma-table appearance to .table) ── */
+    .table-container .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table-container .table th {
+      padding: 18px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary, #40444c);
+      background: white;
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      white-space: nowrap;
+    }
+    .table-container .table td {
+      padding: 16px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      color: var(--figma-text-secondary, #40444c);
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      vertical-align: middle;
+    }
+    .table-container .table tbody tr {
+      transition: background-color 0.15s;
+    }
+    .table-container .table tbody tr:hover {
+      background: #fafbfc !important;
+    }
+    .table-container .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-search {
+      position: relative;
+      width: 260px;
+    }
+    .toolbar-search input {
+      width: 100%;
+      padding: 10px 40px 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: border-color 0.2s;
+    }
+    .toolbar-search input:focus {
+      outline: none;
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .toolbar-search svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-export {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-export:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    .btn-export svg {
+      width: 18px;
+      height: 18px;
+    }
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #00CE8B;
+      color: #111827;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-add:hover {
+      background: #00a86f;
+    }
+    .btn-add svg {
+      width: 18px;
+      height: 18px;
+    }
+    .btn-last-update {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-last-update:hover {
+      background: #f9fafb;
+    }
+    .btn-last-update svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Table enhancements */
+    .manager-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .manager-email {
+      font-size: 12px;
+      color: #6b7280;
+      direction: ltr;
+      text-align: right;
+    }
+
+    /* Pagination */
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-top: 1px solid #e5e7eb;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .pagination-info {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .pagination-center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .page-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .page-btn.active {
+      background: #00CE8B;
+      color: #111827;
+      font-weight: 600;
+    }
+    .page-btn.nav-arrow {
+      color: #6b7280;
+    }
+    .page-dots {
+      font-size: 14px;
+      color: #9ca3af;
+      padding: 0 4px;
+    }
+    .pagination-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .pagination-size select {
+      padding: 6px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      background: white;
+    }
+
+    /* Drawer */
+    .cpm-drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(0,0,0,0.35);
+      transition: opacity 0.3s;
+    }
+    .cpm-drawer-overlay.show {
+      display: block;
+    }
+    .cpm-drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 460px;
+      max-width: 90vw;
+      height: 100vh;
+      background: white;
+      z-index: 910;
+      box-shadow: -4px 0 30px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .cpm-drawer-overlay.show .cpm-drawer-panel {
+      transform: translateX(0);
+    }
+    .cpm-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+    .cpm-drawer-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .cpm-drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .cpm-drawer-close:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+    .cpm-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .cpm-drawer-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 24px;
+      border-top: 1px solid #f3f4f6;
+      flex-shrink: 0;
+    }
+    .cpm-drawer-footer .btn-save {
+      width: 100%;
+      padding: 12px;
+      background: #00CE8B;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .cpm-drawer-footer .btn-save:hover {
+      background: #00a86f;
+    }
+    .cpm-drawer-footer .btn-cancel {
+      width: 100%;
+      padding: 12px;
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .cpm-drawer-footer .btn-cancel:hover {
+      background: #f9fafb;
+    }
+
+    /* Form styles */
+    .cpm-form-group {
+      margin-bottom: 20px;
+    }
+    .cpm-form-group:last-child {
+      margin-bottom: 0;
+    }
+    .cpm-form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 8px;
+      text-align: right;
+    }
+    .cpm-form-hint {
+      font-size: 12px;
+      font-weight: 400;
+      color: #9ca3af;
+      display: block;
+      margin-top: 2px;
+    }
+    .cpm-form-input,
+    .cpm-form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #111827;
+      background: white;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .cpm-form-input:focus,
+    .cpm-form-select:focus {
+      outline: none;
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .cpm-form-input:disabled {
+      background: #f3f4f6;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+    .cpm-form-input::placeholder {
+      color: #9ca3af;
+    }
+
+    /* Form error state */
+    .cpm-form-input.error,
+    .cpm-form-select.error {
+      border-color: #ef4444;
+    }
+    .cpm-form-input.error:focus,
+    .cpm-form-select.error:focus {
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+    }
+    .cpm-form-error {
+      font-size: 12px;
+      color: #ef4444;
+      margin-top: 4px;
+      display: none;
+    }
+    .cpm-form-error.show {
+      display: block;
+    }
+
+    /* Details drawer */
+    .detail-section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+      text-align: right;
+    }
+    .detail-user-card {
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .detail-user-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .detail-user-email {
+      font-size: 13px;
+      color: #6b7280;
+      direction: ltr;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    .detail-row-label {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+    .detail-row-value {
+      font-size: 14px;
+      color: #111827;
+      font-weight: 500;
+    }
+    .detail-permissions-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+    .perm-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: #cef5e6;
+      color: #00a86f;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Confirm modal */
+    .cpm-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.4);
+      align-items: center;
+      justify-content: center;
+    }
+    .cpm-modal-overlay.show {
+      display: flex;
+    }
+    .cpm-modal {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 440px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    .cpm-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .cpm-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      transition: all 0.2s;
+    }
+    .cpm-modal-close:hover {
+      background: #f3f4f6;
+    }
+    .cpm-modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      flex: 1;
+      text-align: center;
+    }
+    .cpm-modal-user {
+      margin-bottom: 16px;
+    }
+    .cpm-modal-user-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .cpm-modal-user-email {
+      font-size: 13px;
+      color: #6b7280;
+      direction: ltr;
+    }
+    .cpm-modal-text {
+      font-size: 14px;
+      color: #374151;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .cpm-modal-warning {
+      font-size: 13px;
+      color: #c2410c;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .cpm-modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .cpm-modal-actions .btn-confirm {
+      flex: 1;
+      padding: 12px;
+      background: #00CE8B;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .cpm-modal-actions .btn-confirm:hover {
+      background: #00a86f;
+    }
+    .cpm-modal-actions .btn-modal-cancel {
+      flex: 1;
+      padding: 12px;
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .cpm-modal-actions .btn-modal-cancel:hover {
+      background: #f9fafb;
+    }
+
+    /* Filter button */
+    .btn-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .btn-filter:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    .btn-filter svg {
+      width: 18px;
+      height: 18px;
+    }
+    .btn-filter.has-filters {
+      border-color: #00CE8B;
+      background: #e6faf5;
+      color: #00a86f;
+    }
+    .filter-count {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00CE8B;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-filter.has-filters .filter-count {
+      display: inline-flex;
+    }
+
+    /* Active filter chips */
+    .active-filters-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .active-filters-bar.show {
+      display: flex;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #e6faf5;
+      border: 1px solid #b3f0db;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #00a86f;
+    }
+    .filter-chip-remove {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: #cef5e6;
+      color: #00a86f;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      padding: 0;
+    }
+    .filter-chip-remove:hover {
+      background: #b3f0db;
+    }
+    .clear-all-filters {
+      font-size: 13px;
+      color: #ef4444;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .clear-all-filters:hover {
+      background: #fef2f2;
+    }
+
+    /* Filter drawer form */
+    .filter-section {
+      margin-bottom: 24px;
+    }
+    .filter-section:last-child {
+      margin-bottom: 0;
+    }
+    .filter-section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .filter-radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-radio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: #374151;
+    }
+    .filter-radio:hover {
+      border-color: #d1d5db;
+      background: #f9fafb;
+    }
+    .filter-radio input[type="radio"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #CCD2E0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .filter-radio input[type="radio"]:checked {
+      background: #00CE8B;
+      border-color: #00CE8B;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8L6.5 11L12.5 5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .filter-radio.selected {
+      border-color: #00CE8B;
+      background: #e6faf5;
+      color: #00a86f;
+      font-weight: 500;
+    }
+    .filter-date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .filter-date-group label {
+      display: block;
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .filter-date-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #111827;
+      background: white;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .filter-date-group input:focus {
+      outline: none;
+      border-color: #00CE8B;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1);
+    }
+    .filter-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Page Header (Figma) ── */
+    .figma-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Figma Table ── */
+    .figma-table-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .figma-table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      gap: 12px;
+    }
+    .figma-table-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fafbfc;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 280px;
+    }
+    .figma-table-search input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    /* ── Figma Pagination ── */
+    .figma-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .figma-pagination-info {
+      font-size: 13px;
+      color: var(--figma-text-secondary);
+    }
+    .figma-pagination-pages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .figma-page-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: none;
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .figma-page-btn:hover:not(:disabled) {
+      background: #fafbfc;
+    }
+    .figma-page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .figma-page-btn.active {
+      background: var(--figma-accent);
+      color: white;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Page Header (Figma) -->
+        <div class="figma-page-header">
+          <div>
+            <div class="page-header-title">مديري بوابة العملاء</div>
+            <div class="page-header-desc">إدارة مديري بوابة العملاء</div>
+          </div>
+          <div class="figma-cta-group">
+            <button class="figma-btn figma-btn-outline" onclick="exportData()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              تصدير
+            </button>
+            <button class="figma-btn figma-btn-primary" onclick="openAddDrawer()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              اضافة مدير جديد
+            </button>
+          </div>
+        </div>
+
+        <!-- Active filter chips -->
+        <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+        <!-- Table -->
+        <div class="card figma-table-card">
+          <div class="figma-table-toolbar">
+            <div class="figma-table-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="searchInput" placeholder="ابحث عن اسم المدير" oninput="filterTable()">
+            </div>
+            <button class="btn-filter" id="filterBtn" onclick="openFilterDrawer()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              فلترة
+              <span class="filter-count" id="filterCount">0</span>
+            </button>
+          </div>
+          <div class="table-container">
+            <table class="table" id="managersTable">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم الموظف</th>
+                  <th>الحالة</th>
+                  <th>اسم العميل</th>
+                  <th>تاريخ الانشاء</th>
+                  <th>اخر تحديث</th>
+                  <th>عمليات</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="figma-pagination">
+            <div class="pagination-size">
+              <select id="pageSize" onchange="changePageSize()">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+              <span>نتائج في كل صفحة</span>
+            </div>
+            <div class="figma-pagination-pages" id="paginationControls"></div>
+            <div class="figma-pagination-info" id="paginationInfo"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Manager Drawer -->
+  <div class="cpm-drawer-overlay" id="addDrawerOverlay" onclick="closeAddDrawer()">
+    <div class="cpm-drawer-panel" onclick="event.stopPropagation()">
+      <div class="cpm-drawer-header">
+        <button class="cpm-drawer-close" onclick="closeAddDrawer()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+        <span class="cpm-drawer-title">اضافة مدير جديد</span>
+      </div>
+      <div class="cpm-drawer-body">
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">العميل <span style="color:#ef4444;">*</span></label>
+          <input type="text" class="cpm-form-input" id="addClientFixed" disabled style="display:none;">
+          <select class="cpm-form-select" id="addClient" onchange="clearFieldError('addClient')">
+            <option value="" disabled selected>اختر العميل</option>
+            <option value="أرامكو">أرامكو</option>
+            <option value="STC">STC</option>
+            <option value="موبايلي">موبايلي</option>
+            <option value="بنك الراجحي">بنك الراجحي</option>
+            <option value="شركة الكهرباء السعودية">شركة الكهرباء السعودية</option>
+            <option value="شركة المياه">شركة المياه</option>
+            <option value="زين">زين</option>
+            <option value="WP Admin">WP Admin</option>
+          </select>
+          <div class="cpm-form-error" id="addClientError">يجب اختيار العميل</div>
+        </div>
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">البريد الالكتروني <span style="color:#ef4444;">*</span></label>
+          <input type="email" class="cpm-form-input" id="addEmail" placeholder="البريد الالكتروني" dir="ltr" style="text-align:left;" oninput="clearFieldError('addEmail')">
+          <div class="cpm-form-error" id="addEmailError">يجب إدخال بريد إلكتروني صحيح</div>
+        </div>
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">الصلاحيات <span style="color:#ef4444;">*</span></label>
+          <select class="cpm-form-select" id="addPermission">
+            <option value="مدير عام" selected>مدير عام</option>
+            <option value="مدير فرعي">مدير فرعي</option>
+            <option value="مشاهد">مشاهد</option>
+          </select>
+        </div>
+      </div>
+      <div class="cpm-drawer-footer">
+        <button class="btn-save" onclick="submitAdd()">اضافة مدير</button>
+        <button class="btn-cancel" onclick="closeAddDrawer()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Manager Drawer -->
+  <div class="cpm-drawer-overlay" id="editDrawerOverlay" onclick="closeEditDrawer()">
+    <div class="cpm-drawer-panel" onclick="event.stopPropagation()">
+      <div class="cpm-drawer-header">
+        <button class="cpm-drawer-close" onclick="closeEditDrawer()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+        <span class="cpm-drawer-title">تعديل المدير</span>
+      </div>
+      <div class="cpm-drawer-body">
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">العميل</label>
+          <span class="cpm-form-hint">لا يمكن تعديل العميل</span>
+          <input type="text" class="cpm-form-input" id="editClient" disabled>
+        </div>
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">البريد الالكتروني <span style="color:#ef4444;">*</span></label>
+          <input type="email" class="cpm-form-input" id="editEmail" dir="ltr" style="text-align:left;" oninput="clearFieldError('editEmail')">
+          <div class="cpm-form-error" id="editEmailError">يجب إدخال بريد إلكتروني صحيح</div>
+        </div>
+        <div class="cpm-form-group">
+          <label class="cpm-form-label">الصلاحيات <span style="color:#ef4444;">*</span></label>
+          <select class="cpm-form-select" id="editPermission">
+            <option value="مدير عام">مدير عام</option>
+            <option value="مدير فرعي">مدير فرعي</option>
+            <option value="مشاهد">مشاهد</option>
+          </select>
+        </div>
+      </div>
+      <div class="cpm-drawer-footer">
+        <button class="btn-save" onclick="submitEdit()">حفظ</button>
+        <button class="btn-cancel" onclick="closeEditDrawer()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details Drawer -->
+  <div class="cpm-drawer-overlay" id="viewDrawerOverlay" onclick="closeViewDrawer()">
+    <div class="cpm-drawer-panel" onclick="event.stopPropagation()">
+      <div class="cpm-drawer-header">
+        <button class="cpm-drawer-close" onclick="closeViewDrawer()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+        <span class="cpm-drawer-title">تفاصيل المدير</span>
+      </div>
+      <div class="cpm-drawer-body">
+        <div class="detail-section-title">معلومات المدير</div>
+        <div class="detail-user-card">
+          <div class="detail-user-name" id="viewName"></div>
+          <div class="detail-user-email" id="viewEmail"></div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-value latin-nums" id="viewId"></span>
+          <span class="detail-row-label">الرقم</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-value" id="viewClient"></span>
+          <span class="detail-row-label">اسم العميل</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-value" id="viewVerification"></span>
+          <span class="detail-row-label">الحالة</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-value latin-nums" id="viewCreatedAt"></span>
+          <span class="detail-row-label">تاريخ الانشاء</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-row-value latin-nums" id="viewUpdatedAt"></span>
+          <span class="detail-row-label">اخر تحديث</span>
+        </div>
+        <div class="detail-permissions-title">الصلاحيات</div>
+        <div><span class="perm-badge" id="viewPermission"></span></div>
+      </div>
+      <div class="cpm-drawer-footer">
+        <button class="btn-cancel" onclick="closeViewDrawer()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resend Invitation Modal -->
+  <div class="cpm-modal-overlay" id="resendInviteModal">
+    <div class="cpm-modal">
+      <div class="cpm-modal-header">
+        <div style="width:32px;"></div>
+        <span class="cpm-modal-title">إعادة إرسال الدعوة</span>
+        <button class="cpm-modal-close" onclick="closeResendInviteModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="cpm-modal-user">
+        <div class="cpm-modal-user-name" id="inviteModalName"></div>
+        <div class="cpm-modal-user-email" id="inviteModalEmail"></div>
+      </div>
+      <div class="cpm-modal-text">هل أنت متأكد من إعادة إرسال الدعوة لهذا المدير؟</div>
+      <div class="cpm-modal-warning">سيتم إرسال رابط الدعوة إلى البريد الإلكتروني المسجل</div>
+      <div class="cpm-modal-actions">
+        <button class="btn-confirm" onclick="confirmResendInvite()">تأكيد</button>
+        <button class="btn-modal-cancel" onclick="closeResendInviteModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="cpm-modal-overlay" id="deleteModal">
+    <div class="cpm-modal">
+      <div class="cpm-modal-header">
+        <div style="width:32px;"></div>
+        <span class="cpm-modal-title" style="color:#dc2626;">حذف المدير</span>
+        <button class="cpm-modal-close" onclick="closeDeleteModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="cpm-modal-user">
+        <div class="cpm-modal-user-name" id="deleteModalName"></div>
+        <div class="cpm-modal-user-email" id="deleteModalEmail"></div>
+      </div>
+      <div class="cpm-modal-text">هل أنت متأكد من حذف هذا المدير؟ لا يمكن التراجع عن هذا الإجراء.</div>
+      <div class="cpm-modal-actions">
+        <button class="btn-confirm" style="background:#ef4444;" onclick="confirmDelete()" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">حذف</button>
+        <button class="btn-modal-cancel" onclick="closeDeleteModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Drawer -->
+  <div class="cpm-drawer-overlay" id="filterDrawerOverlay" onclick="closeFilterDrawer()">
+    <div class="cpm-drawer-panel" onclick="event.stopPropagation()">
+      <div class="cpm-drawer-header">
+        <button class="cpm-drawer-close" onclick="closeFilterDrawer()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+        <span class="cpm-drawer-title">فلترة النتائج</span>
+      </div>
+      <div class="cpm-drawer-body">
+
+        <!-- Client filter -->
+        <div class="filter-section">
+          <label class="filter-section-label">العميل</label>
+          <select class="cpm-form-select" id="filterClient">
+            <option value="">الكل</option>
+            <option value="أرامكو">أرامكو</option>
+            <option value="STC">STC</option>
+            <option value="موبايلي">موبايلي</option>
+            <option value="بنك الراجحي">بنك الراجحي</option>
+            <option value="الكهرباء">الكهرباء</option>
+            <option value="شركة المياه">شركة المياه</option>
+            <option value="زين">زين</option>
+            <option value="WP Admin">WP Admin</option>
+          </select>
+        </div>
+
+        <!-- Status filter -->
+        <div class="filter-section">
+          <label class="filter-section-label">الحالة</label>
+          <div class="filter-radio-group" id="filterStatusGroup">
+            <label class="filter-radio selected" onclick="selectFilterRadio(this)">
+              <input type="radio" name="filterStatus" value="" checked> الكل
+            </label>
+            <label class="filter-radio" onclick="selectFilterRadio(this)">
+              <input type="radio" name="filterStatus" value="active"> مفعل
+            </label>
+            <label class="filter-radio" onclick="selectFilterRadio(this)">
+              <input type="radio" name="filterStatus" value="inactive"> غير مفعل
+            </label>
+          </div>
+        </div>
+
+        <!-- Creation date filter -->
+        <div class="filter-section">
+          <label class="filter-section-label">تاريخ الانشاء</label>
+          <div class="filter-date-row">
+            <div class="filter-date-group">
+              <label>من</label>
+              <input type="date" id="filterCreatedFrom">
+            </div>
+            <div class="filter-date-group">
+              <label>إلى</label>
+              <input type="date" id="filterCreatedTo">
+            </div>
+          </div>
+        </div>
+
+        <!-- Last update date filter -->
+        <div class="filter-section">
+          <label class="filter-section-label">اخر تحديث</label>
+          <div class="filter-date-row">
+            <div class="filter-date-group">
+              <label>من</label>
+              <input type="date" id="filterUpdatedFrom">
+            </div>
+            <div class="filter-date-group">
+              <label>إلى</label>
+              <input type="date" id="filterUpdatedTo">
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="cpm-drawer-footer">
+        <button class="btn-save" onclick="applyFilters()">تطبيق الفلتر</button>
+        <button class="btn-cancel" onclick="resetFilters()">إعادة تعيين</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Sample Data
+    var managers = [
+      { id: 530, name: 'محمد خالد الاميري', email: 'mohammed11@domain.com', verified: false, client: 'أرامكو', createdAt: '11.11.2024, 20:10', updatedAt: '11.11.2024, 16:25', permission: 'مدير عام' },
+      { id: 531, name: 'أحمد سعيد العتيبي', email: 'ahmed12@domain.com', verified: false, client: 'STC', createdAt: '12.12.2024, 21:11', updatedAt: '12.12.2024, 17:26', permission: 'مدير عام' },
+      { id: 532, name: 'خالد عبدالله الشمري', email: 'khalid13@domain.com', verified: true, client: 'موبايلي', createdAt: '13.01.2024, 10:12', updatedAt: '13.01.2024, 18:27', permission: 'مدير عام' },
+      { id: 533, name: 'سارة محمد القحطاني', email: 'sarah14@domain.com', verified: false, client: 'بنك الراجحي', createdAt: '14.02.2024, 11:13', updatedAt: '14.02.2024, 19:28', permission: 'مدير عام' },
+      { id: 534, name: 'فاطمة علي الدوسري', email: 'fatima15@domain.com', verified: false, client: 'الكهرباء', createdAt: '15.03.2024, 12:14', updatedAt: '15.03.2024, 20:29', permission: 'مدير عام' },
+      { id: 535, name: 'عبدالرحمن حسن الغامدي', email: 'abdulrahman16@domain.com', verified: true, client: 'زين', createdAt: '16.04.2024, 13:15', updatedAt: '16.04.2024, 21:30', permission: 'مدير عام' },
+      { id: 536, name: 'نورة سعود المالكي', email: 'noura17@domain.com', verified: false, client: 'WP Admin', createdAt: '17.05.2024, 14:16', updatedAt: '17.05.2024, 14:31', permission: 'مدير عام' },
+      { id: 537, name: 'يوسف إبراهيم الحربي', email: 'yousef18@domain.com', verified: false, client: 'شركة المياه', createdAt: '18.06.2024, 15:17', updatedAt: '18.06.2024, 15:32', permission: 'مدير عام' },
+      { id: 538, name: 'ريم خالد الزهراني', email: 'reem19@domain.com', verified: true, client: 'أرامكو', createdAt: '19.07.2024, 16:18', updatedAt: '19.07.2024, 16:33', permission: 'مدير عام' },
+      { id: 539, name: 'عمر فهد السبيعي', email: 'omar20@domain.com', verified: false, client: 'STC', createdAt: '20.08.2024, 17:19', updatedAt: '20.08.2024, 17:34', permission: 'مدير عام' },
+      { id: 540, name: 'لينا أحمد المطيري', email: 'lina21@domain.com', verified: true, client: 'موبايلي', createdAt: '21.09.2024, 09:00', updatedAt: '21.09.2024, 12:00', permission: 'مدير عام' },
+      { id: 541, name: 'تركي محمد العنزي', email: 'turki22@domain.com', verified: false, client: 'زين', createdAt: '22.10.2024, 10:30', updatedAt: '22.10.2024, 14:45', permission: 'مدير فرعي' },
+      { id: 542, name: 'مريم سعد الحربي', email: 'mariam23@domain.com', verified: true, client: 'أرامكو', createdAt: '23.11.2024, 08:15', updatedAt: '23.11.2024, 11:30', permission: 'مدير عام' },
+      { id: 543, name: 'سلطان خالد الدوسري', email: 'sultan24@domain.com', verified: false, client: 'STC', createdAt: '24.12.2024, 09:45', updatedAt: '24.12.2024, 13:20', permission: 'مدير عام' },
+      { id: 544, name: 'هند فهد القحطاني', email: 'hind25@domain.com', verified: true, client: 'بنك الراجحي', createdAt: '25.01.2025, 11:00', updatedAt: '25.01.2025, 15:10', permission: 'مشاهد' },
+      { id: 545, name: 'عبدالعزيز سعيد الشمري', email: 'abdulaziz26@domain.com', verified: false, client: 'شركة المياه', createdAt: '26.01.2025, 14:00', updatedAt: '26.01.2025, 17:00', permission: 'مدير عام' },
+      { id: 546, name: 'ريما محمد الغامدي', email: 'rima27@domain.com', verified: true, client: 'الكهرباء', createdAt: '27.01.2025, 09:30', updatedAt: '27.01.2025, 12:45', permission: 'مدير عام' },
+      { id: 547, name: 'بدر أحمد المالكي', email: 'badr28@domain.com', verified: false, client: 'WP Admin', createdAt: '28.01.2025, 10:15', updatedAt: '28.01.2025, 14:00', permission: 'مدير فرعي' },
+      { id: 548, name: 'نوف سلطان الزهراني', email: 'nouf29@domain.com', verified: true, client: 'أرامكو', createdAt: '29.01.2025, 08:45', updatedAt: '29.01.2025, 11:15', permission: 'مدير عام' },
+      { id: 549, name: 'ماجد عبدالله العتيبي', email: 'majed30@domain.com', verified: false, client: 'موبايلي', createdAt: '30.01.2025, 13:00', updatedAt: '30.01.2025, 16:30', permission: 'مدير عام' },
+    ];
+
+    var currentPage = 1;
+    var pageSize = 10;
+    var filteredData = managers.slice();
+    var editingIndex = null;
+    var viewingIndex = null;
+    var resendInviteIndex = null;
+    var deleteIndex = null;
+
+    function renderTable() {
+      var start = (currentPage - 1) * pageSize;
+      var end = start + pageSize;
+      var pageData = filteredData.slice(start, end);
+      var tbody = document.getElementById('tableBody');
+      var html = '';
+
+      pageData.forEach(function(m, i) {
+        var verifiedBadge = m.verified
+          ? '<span class="badge badge-success">مفعل</span>'
+          : '<span class="badge badge-danger">غير مفعل</span>';
+        var globalIndex = managers.indexOf(m);
+
+        html += '<tr>' +
+          '<td class="latin-nums" style="font-weight:600;color:#111827;">' + m.id + '</td>' +
+          '<td>' +
+            '<div class="manager-name">' + m.name + '</div>' +
+            '<div class="manager-email">' + m.email + '</div>' +
+          '</td>' +
+          '<td>' + verifiedBadge + '</td>' +
+          '<td style="font-weight:500;color:#111827;">' + m.client + '</td>' +
+          '<td class="latin-nums">' + m.createdAt + '</td>' +
+          '<td class="latin-nums">' + m.updatedAt + '</td>' +
+          '<td>' +
+            '<div class="dropdown">' +
+              '<button class="btn btn-ghost btn-icon sm" onclick="toggleDropdown(event, this)">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>' +
+              '</button>' +
+              '<div class="dropdown-menu">' +
+                '<button class="dropdown-item" onclick="openEditDrawer(' + globalIndex + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> تعديل</button>' +
+                '<button class="dropdown-item" onclick="openViewDrawer(' + globalIndex + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> عرض التفاصيل</button>' +
+                (!m.verified ? '<button class="dropdown-item" onclick="openResendInviteModal(' + globalIndex + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> إعادة إرسال الدعوة</button>' : '') +
+                '<button class="dropdown-item danger" onclick="openDeleteModal(' + globalIndex + ')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> حذف</button>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      });
+
+      tbody.innerHTML = html;
+      renderPagination();
+    }
+
+    function renderPagination() {
+      var total = filteredData.length;
+      var totalPages = Math.ceil(total / pageSize);
+      var start = (currentPage - 1) * pageSize + 1;
+      var end = Math.min(currentPage * pageSize, total);
+
+      document.getElementById('paginationInfo').textContent = 'عرض ' + start + '-' + end + ' من ' + total + ' نتيجة';
+
+      var controls = '';
+      controls += '<button class="figma-page-btn nav-arrow" onclick="goToPage(' + (currentPage - 1) + ')" ' + (currentPage <= 1 ? 'disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>';
+
+      if (totalPages <= 7) {
+        for (var i = 1; i <= totalPages; i++) {
+          controls += '<button class="figma-page-btn latin-nums ' + (i === currentPage ? 'active' : '') + '" onclick="goToPage(' + i + ')">' + i + '</button>';
+        }
+      } else {
+        controls += '<button class="figma-page-btn latin-nums ' + (1 === currentPage ? 'active' : '') + '" onclick="goToPage(1)">1</button>';
+        if (currentPage > 3) controls += '<span class="page-dots">...</span>';
+        var s = Math.max(2, currentPage - 1);
+        var e = Math.min(totalPages - 1, currentPage + 1);
+        for (var j = s; j <= e; j++) {
+          controls += '<button class="figma-page-btn latin-nums ' + (j === currentPage ? 'active' : '') + '" onclick="goToPage(' + j + ')">' + j + '</button>';
+        }
+        if (currentPage < totalPages - 2) controls += '<span class="page-dots">...</span>';
+        controls += '<button class="figma-page-btn latin-nums ' + (totalPages === currentPage ? 'active' : '') + '" onclick="goToPage(' + totalPages + ')">' + totalPages + '</button>';
+      }
+
+      controls += '<button class="figma-page-btn nav-arrow" onclick="goToPage(' + (currentPage + 1) + ')" ' + (currentPage >= totalPages ? 'disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>';
+
+      document.getElementById('paginationControls').innerHTML = controls;
+    }
+
+    function goToPage(page) {
+      var totalPages = Math.ceil(filteredData.length / pageSize);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderTable();
+    }
+
+    function changePageSize() {
+      pageSize = parseInt(document.getElementById('pageSize').value);
+      currentPage = 1;
+      renderTable();
+    }
+
+    // Active filters state
+    var activeFilters = {
+      client: '',
+      status: '',
+      createdFrom: '',
+      createdTo: '',
+      updatedFrom: '',
+      updatedTo: ''
+    };
+
+    function parseDateStr(dateStr) {
+      var parts = dateStr.split(',')[0].trim().split('.');
+      if (parts.length !== 3) return null;
+      return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+    }
+
+    function filterTable() {
+      var term = document.getElementById('searchInput').value.trim().toLowerCase();
+      filteredData = managers.filter(function(m) {
+        if (term && !m.name.toLowerCase().includes(term) && !m.email.toLowerCase().includes(term)) return false;
+        if (activeFilters.client && m.client !== activeFilters.client) return false;
+        if (activeFilters.status === 'active' && !m.verified) return false;
+        if (activeFilters.status === 'inactive' && m.verified) return false;
+        if (activeFilters.createdFrom || activeFilters.createdTo) {
+          var cd = parseDateStr(m.createdAt);
+          if (cd) {
+            if (activeFilters.createdFrom && cd < new Date(activeFilters.createdFrom)) return false;
+            if (activeFilters.createdTo) { var to = new Date(activeFilters.createdTo); to.setHours(23,59,59); if (cd > to) return false; }
+          }
+        }
+        if (activeFilters.updatedFrom || activeFilters.updatedTo) {
+          var ud = parseDateStr(m.updatedAt);
+          if (ud) {
+            if (activeFilters.updatedFrom && ud < new Date(activeFilters.updatedFrom)) return false;
+            if (activeFilters.updatedTo) { var uto = new Date(activeFilters.updatedTo); uto.setHours(23,59,59); if (ud > uto) return false; }
+          }
+        }
+        return true;
+      });
+      currentPage = 1;
+      renderTable();
+      renderActiveFilters();
+    }
+
+    // Filter Drawer
+    function openFilterDrawer() {
+      document.getElementById('filterClient').value = activeFilters.client;
+      var radios = document.querySelectorAll('input[name="filterStatus"]');
+      radios.forEach(function(r) {
+        r.checked = r.value === activeFilters.status;
+        var label = r.closest('.filter-radio');
+        if (r.checked) label.classList.add('selected');
+        else label.classList.remove('selected');
+      });
+      document.getElementById('filterCreatedFrom').value = activeFilters.createdFrom;
+      document.getElementById('filterCreatedTo').value = activeFilters.createdTo;
+      document.getElementById('filterUpdatedFrom').value = activeFilters.updatedFrom;
+      document.getElementById('filterUpdatedTo').value = activeFilters.updatedTo;
+      document.getElementById('filterDrawerOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeFilterDrawer() {
+      document.getElementById('filterDrawerOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    function selectFilterRadio(label) {
+      label.closest('.filter-radio-group').querySelectorAll('.filter-radio').forEach(function(l) { l.classList.remove('selected'); });
+      label.classList.add('selected');
+    }
+    function applyFilters() {
+      activeFilters.client = document.getElementById('filterClient').value;
+      var checkedStatus = document.querySelector('input[name="filterStatus"]:checked');
+      activeFilters.status = checkedStatus ? checkedStatus.value : '';
+      activeFilters.createdFrom = document.getElementById('filterCreatedFrom').value;
+      activeFilters.createdTo = document.getElementById('filterCreatedTo').value;
+      activeFilters.updatedFrom = document.getElementById('filterUpdatedFrom').value;
+      activeFilters.updatedTo = document.getElementById('filterUpdatedTo').value;
+      closeFilterDrawer();
+      filterTable();
+    }
+    function resetFilters() {
+      activeFilters = { client: '', status: '', createdFrom: '', createdTo: '', updatedFrom: '', updatedTo: '' };
+      document.getElementById('filterClient').value = '';
+      document.querySelectorAll('input[name="filterStatus"]').forEach(function(r) {
+        r.checked = r.value === '';
+        var label = r.closest('.filter-radio');
+        if (r.checked) label.classList.add('selected');
+        else label.classList.remove('selected');
+      });
+      document.getElementById('filterCreatedFrom').value = '';
+      document.getElementById('filterCreatedTo').value = '';
+      document.getElementById('filterUpdatedFrom').value = '';
+      document.getElementById('filterUpdatedTo').value = '';
+      closeFilterDrawer();
+      filterTable();
+    }
+    function removeFilter(key) {
+      if (key === 'createdDate') { activeFilters.createdFrom = ''; activeFilters.createdTo = ''; }
+      else if (key === 'updatedDate') { activeFilters.updatedFrom = ''; activeFilters.updatedTo = ''; }
+      else { activeFilters[key] = ''; }
+      filterTable();
+    }
+    function clearAllFilters() {
+      activeFilters = { client: '', status: '', createdFrom: '', createdTo: '', updatedFrom: '', updatedTo: '' };
+      filterTable();
+    }
+    function renderActiveFilters() {
+      var bar = document.getElementById('activeFiltersBar');
+      var btn = document.getElementById('filterBtn');
+      var countEl = document.getElementById('filterCount');
+      var chips = [];
+      var count = 0;
+
+      if (activeFilters.client) {
+        chips.push('<span class="filter-chip">العميل: ' + activeFilters.client + ' <button class="filter-chip-remove" onclick="removeFilter(\'client\')"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button></span>');
+        count++;
+      }
+      if (activeFilters.status) {
+        var label = activeFilters.status === 'active' ? 'مفعل' : 'غير مفعل';
+        chips.push('<span class="filter-chip">الحالة: ' + label + ' <button class="filter-chip-remove" onclick="removeFilter(\'status\')"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button></span>');
+        count++;
+      }
+      if (activeFilters.createdFrom || activeFilters.createdTo) {
+        var txt = 'تاريخ الانشاء: ';
+        if (activeFilters.createdFrom) txt += activeFilters.createdFrom;
+        if (activeFilters.createdFrom && activeFilters.createdTo) txt += ' - ';
+        if (activeFilters.createdTo) txt += activeFilters.createdTo;
+        chips.push('<span class="filter-chip">' + txt + ' <button class="filter-chip-remove" onclick="removeFilter(\'createdDate\')"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button></span>');
+        count++;
+      }
+      if (activeFilters.updatedFrom || activeFilters.updatedTo) {
+        var utxt = 'اخر تحديث: ';
+        if (activeFilters.updatedFrom) utxt += activeFilters.updatedFrom;
+        if (activeFilters.updatedFrom && activeFilters.updatedTo) utxt += ' - ';
+        if (activeFilters.updatedTo) utxt += activeFilters.updatedTo;
+        chips.push('<span class="filter-chip">' + utxt + ' <button class="filter-chip-remove" onclick="removeFilter(\'updatedDate\')"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button></span>');
+        count++;
+      }
+
+      if (count > 0) {
+        chips.push('<button class="clear-all-filters" onclick="clearAllFilters()">مسح الكل</button>');
+        bar.innerHTML = chips.join('');
+        bar.classList.add('show');
+        btn.classList.add('has-filters');
+        countEl.textContent = count;
+      } else {
+        bar.innerHTML = '';
+        bar.classList.remove('show');
+        btn.classList.remove('has-filters');
+      }
+    }
+
+    function toggleDropdown(e, btn) {
+      e.stopPropagation();
+      var dropdown = btn.closest('.dropdown');
+      document.querySelectorAll('#managersTable .dropdown').forEach(function(d) {
+        if (d !== dropdown) d.classList.remove('open');
+      });
+      dropdown.classList.toggle('open');
+    }
+
+    document.addEventListener('click', function() {
+      document.querySelectorAll('#managersTable .dropdown').forEach(function(d) { d.classList.remove('open'); });
+    });
+
+    // Validation helpers
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function showFieldError(fieldId, errorId, msg) {
+      document.getElementById(fieldId).classList.add('error');
+      var errEl = document.getElementById(errorId);
+      if (msg) errEl.textContent = msg;
+      errEl.classList.add('show');
+    }
+    function clearFieldError(fieldId) {
+      document.getElementById(fieldId).classList.remove('error');
+      var errEl = document.getElementById(fieldId + 'Error');
+      if (errEl) errEl.classList.remove('show');
+    }
+    function clearAllErrors(prefix) {
+      ['Client', 'Email'].forEach(function(f) {
+        var el = document.getElementById(prefix + f);
+        if (el) el.classList.remove('error');
+        var err = document.getElementById(prefix + f + 'Error');
+        if (err) err.classList.remove('show');
+      });
+    }
+
+    // Add Drawer
+    var preselectedClient = null;
+
+    function openAddDrawer(clientName) {
+      clearAllErrors('add');
+      var clientSelect = document.getElementById('addClient');
+      var clientFixed = document.getElementById('addClientFixed');
+
+      if (clientName || preselectedClient) {
+        var name = clientName || preselectedClient;
+        preselectedClient = name;
+        clientSelect.style.display = 'none';
+        clientFixed.style.display = '';
+        clientFixed.value = name;
+        clientSelect.value = name;
+      } else {
+        clientSelect.style.display = '';
+        clientFixed.style.display = 'none';
+        clientSelect.disabled = false;
+      }
+
+      document.getElementById('addDrawerOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAddDrawer() {
+      document.getElementById('addDrawerOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+      var clientSelect = document.getElementById('addClient');
+      var clientFixed = document.getElementById('addClientFixed');
+      if (preselectedClient) {
+        clientSelect.style.display = 'none';
+        clientFixed.style.display = '';
+        clientFixed.value = preselectedClient;
+        clientSelect.value = preselectedClient;
+      } else {
+        clientSelect.style.display = '';
+        clientFixed.style.display = 'none';
+        clientSelect.value = '';
+        clientSelect.disabled = false;
+      }
+      document.getElementById('addEmail').value = '';
+      document.getElementById('addPermission').value = 'مدير عام';
+      clearAllErrors('add');
+    }
+    function submitAdd() {
+      var client = preselectedClient || document.getElementById('addClient').value;
+      var email = document.getElementById('addEmail').value.trim();
+      var perm = document.getElementById('addPermission').value;
+      var valid = true;
+
+      clearAllErrors('add');
+
+      if (!client) {
+        showFieldError('addClient', 'addClientError', 'يجب اختيار العميل');
+        valid = false;
+      }
+      if (!email) {
+        showFieldError('addEmail', 'addEmailError', 'يجب إدخال البريد الالكتروني');
+        valid = false;
+      } else if (!validateEmail(email)) {
+        showFieldError('addEmail', 'addEmailError', 'صيغة البريد الالكتروني غير صحيحة');
+        valid = false;
+      } else if (managers.some(function(m) { return m.email.toLowerCase() === email.toLowerCase(); })) {
+        showFieldError('addEmail', 'addEmailError', 'البريد الالكتروني مستخدم مسبقاً');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      var now = new Date();
+      var dateStr = pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear() + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      var newId = managers.length > 0 ? managers[managers.length - 1].id + 1 : 530;
+      managers.push({
+        id: newId,
+        name: email.split('@')[0],
+        email: email,
+        verified: false,
+        client: client,
+        createdAt: dateStr,
+        updatedAt: dateStr,
+        permission: perm
+      });
+      filteredData = managers.slice();
+      closeAddDrawer();
+      renderTable();
+      showToast('تم إضافة المدير بنجاح', 'success');
+    }
+
+    // Edit Drawer
+    function openEditDrawer(index) {
+      editingIndex = index;
+      clearAllErrors('edit');
+      var m = managers[index];
+      document.getElementById('editClient').value = m.client;
+      document.getElementById('editEmail').value = m.email;
+      document.getElementById('editPermission').value = m.permission;
+      document.getElementById('editDrawerOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeEditDrawer() {
+      document.getElementById('editDrawerOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+      clearAllErrors('edit');
+      editingIndex = null;
+    }
+    function submitEdit() {
+      if (editingIndex === null) return;
+      var email = document.getElementById('editEmail').value.trim();
+      var valid = true;
+
+      clearAllErrors('edit');
+
+      if (!email) {
+        showFieldError('editEmail', 'editEmailError', 'يجب إدخال البريد الالكتروني');
+        valid = false;
+      } else if (!validateEmail(email)) {
+        showFieldError('editEmail', 'editEmailError', 'صيغة البريد الالكتروني غير صحيحة');
+        valid = false;
+      } else if (managers.some(function(m, idx) { return idx !== editingIndex && m.email.toLowerCase() === email.toLowerCase(); })) {
+        showFieldError('editEmail', 'editEmailError', 'البريد الالكتروني مستخدم مسبقاً');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      var m = managers[editingIndex];
+      m.email = email;
+      m.permission = document.getElementById('editPermission').value;
+      var now = new Date();
+      m.updatedAt = pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear() + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      filteredData = managers.slice();
+      closeEditDrawer();
+      renderTable();
+      showToast('تم حفظ التعديلات بنجاح', 'success');
+    }
+
+    // View Details Drawer
+    function openViewDrawer(index) {
+      viewingIndex = index;
+      var m = managers[index];
+      document.getElementById('viewName').textContent = m.name;
+      document.getElementById('viewEmail').textContent = m.email;
+      document.getElementById('viewId').textContent = m.id;
+      document.getElementById('viewClient').textContent = m.client;
+      document.getElementById('viewVerification').innerHTML = m.verified
+        ? '<span class="badge badge-success">مفعل</span>'
+        : '<span class="badge badge-danger">غير مفعل</span>';
+      document.getElementById('viewCreatedAt').textContent = m.createdAt;
+      document.getElementById('viewUpdatedAt').textContent = m.updatedAt;
+      document.getElementById('viewPermission').textContent = m.permission;
+      document.getElementById('viewDrawerOverlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeViewDrawer() {
+      document.getElementById('viewDrawerOverlay').classList.remove('show');
+      document.body.style.overflow = '';
+      viewingIndex = null;
+    }
+
+    // Resend Invitation Modal
+    function openResendInviteModal(index) {
+      resendInviteIndex = index;
+      var m = managers[index];
+      document.getElementById('inviteModalName').textContent = m.name;
+      document.getElementById('inviteModalEmail').textContent = m.email;
+      document.getElementById('resendInviteModal').classList.add('show');
+    }
+    function closeResendInviteModal() {
+      document.getElementById('resendInviteModal').classList.remove('show');
+      resendInviteIndex = null;
+    }
+    function confirmResendInvite() {
+      closeResendInviteModal();
+      showToast('تم إعادة إرسال الدعوة بنجاح', 'success');
+    }
+
+    // Delete Modal
+    function openDeleteModal(index) {
+      deleteIndex = index;
+      var m = managers[index];
+      document.getElementById('deleteModalName').textContent = m.name;
+      document.getElementById('deleteModalEmail').textContent = m.email;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('show');
+      deleteIndex = null;
+    }
+    function confirmDelete() {
+      if (deleteIndex === null) return;
+      managers.splice(deleteIndex, 1);
+      filteredData = managers.slice();
+      var totalPages = Math.ceil(filteredData.length / pageSize);
+      if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+      closeDeleteModal();
+      renderTable();
+      showToast('تم حذف المدير بنجاح', 'success');
+    }
+
+    // Export
+    function exportData() {
+      showToast('جاري تصدير البيانات...', 'success');
+    }
+
+    // Toast
+    function showToast(message, type) {
+      var toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:14px 24px;background:#1f2937;color:white;border-radius:12px;z-index:2000;display:flex;align-items:center;gap:10px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;font-family:inherit;font-size:14px;';
+      if (type === 'success') toast.style.background = '#00CE8B';
+      if (type === 'error') toast.style.background = '#ef4444';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(function() { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(function() {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(function() { toast.remove(); }, 300);
+      }, 3000);
+    }
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    // Close on Escape
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeAddDrawer();
+        closeEditDrawer();
+        closeViewDrawer();
+        closeFilterDrawer();
+        closeResendInviteModal();
+        closeDeleteModal();
+      }
+    });
+
+    // Close modals on backdrop click
+    document.getElementById('resendInviteModal').addEventListener('click', function(e) {
+      if (e.target === this) closeResendInviteModal();
+    });
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+      if (e.target === this) closeDeleteModal();
+    });
+
+    // Check URL params for pre-selected client
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var clientParam = params.get('client');
+      if (clientParam) {
+        preselectedClient = clientParam;
+        var clientSelect = document.getElementById('addClient');
+        var clientFixed = document.getElementById('addClientFixed');
+        clientSelect.value = clientParam;
+        clientSelect.style.display = 'none';
+        clientFixed.style.display = '';
+        clientFixed.value = clientParam;
+
+        if (params.get('action') === 'add') {
+          setTimeout(function() { openAddDrawer(clientParam); }, 300);
+        }
+      }
+    })();
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>

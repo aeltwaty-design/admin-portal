@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مديري النظام - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">مديري النظام</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة المستخدمين المسؤولين عن النظام</p>
+          </div>
+          <button class="btn btn-primary" onclick="openDrawer('addManagerDrawer')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            إضافة مدير
+          </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">12</div>
+              <div class="stats-card-label">إجمالي المديرين</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">10</div>
+              <div class="stats-card-label">نشط</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">2</div>
+              <div class="stats-card-label">معطل</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">5</div>
+              <div class="stats-card-label">متصل الآن</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Managers Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">قائمة المديرين</h3>
+            <div class="header-search" style="width: 250px;">
+              <input type="text" class="header-search-input" placeholder="بحث...">
+              <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/></svg>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>المدير</th>
+                  <th>الدور</th>
+                  <th>آخر نشاط</th>
+                  <th>الحالة</th>
+                  <th>عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">محمد أحمد</div>
+                        <div class="table-user-email latin-nums">mohamed@walaplus.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #DBEAFE; color: #1D4ED8;">مدير رئيسي</span></td>
+                  <td class="latin-nums">منذ 5 دقائق</td>
+                  <td><span class="badge badge-success">متصل</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item">إعادة تعيين كلمة المرور</button>
+                        <button class="dropdown-item danger">تعطيل</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أحمد خالد</div>
+                        <div class="table-user-email latin-nums">ahmed@walaplus.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #DCFCE7; color: #16A34A;">مدير محتوى</span></td>
+                  <td class="latin-nums">منذ ساعة</td>
+                  <td><span class="badge badge-success">نشط</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item">إعادة تعيين كلمة المرور</button>
+                        <button class="dropdown-item danger">تعطيل</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سارة محمد</div>
+                        <div class="table-user-email latin-nums">sara@walaplus.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #FEF3C7; color: #D97706;">دعم فني</span></td>
+                  <td class="latin-nums">منذ 3 ساعات</td>
+                  <td><span class="badge badge-warning">غير متصل</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item">إعادة تعيين كلمة المرور</button>
+                        <button class="dropdown-item danger">تعطيل</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Manager Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer" id="addManagerDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">إضافة مدير جديد</h3>
+      <button class="drawer-close" onclick="closeDrawer('addManagerDrawer')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <form>
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل *</label>
+          <input type="text" class="form-input" placeholder="أدخل الاسم" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني *</label>
+          <input type="email" class="form-input" placeholder="example@walaplus.com" dir="ltr" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال</label>
+          <input type="tel" class="form-input" placeholder="+966 5X XXX XXXX" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الدور *</label>
+          <select class="form-select" required>
+            <option value="">اختر الدور</option>
+            <option value="super_admin">مدير رئيسي</option>
+            <option value="content_manager">مدير محتوى</option>
+            <option value="support">دعم فني</option>
+            <option value="viewer">مشاهد فقط</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-checkbox">
+            <input type="checkbox" checked>
+            <span>إرسال بريد الترحيب مع كلمة المرور</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-primary w-full" onclick="showToast('تم إضافة المدير بنجاح', 'success'); closeDrawer('addManagerDrawer');">إضافة المدير</button>
+      <button class="btn btn-outline w-full" onclick="closeDrawer('addManagerDrawer')">إلغاء</button>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    function openDrawer(drawerId) {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById(drawerId);
+      
+      if (backdrop) backdrop.classList.add('open');
+      if (drawer) drawer.classList.add('open');
+      
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer(drawerId) {
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById(drawerId);
+      
+      if (backdrop) backdrop.classList.remove('open');
+      if (drawer) drawer.classList.remove('open');
+      
+      document.body.style.overflow = '';
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;left:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#22c55e';
+      if (type === 'error') toast.style.background = '#ef4444';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

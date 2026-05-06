@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل القسم - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Figma-style table look (apply figma-table appearance to .table) ── */
+    .table-container .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table-container .table th {
+      padding: 18px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary, #40444c);
+      background: white;
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      white-space: nowrap;
+    }
+    .table-container .table td {
+      padding: 16px 24px !important;
+      text-align: right;
+      font-size: 14px;
+      color: var(--figma-text-secondary, #40444c);
+      border-bottom: 1px solid var(--figma-border-subtle, #f1f3f9);
+      vertical-align: middle;
+    }
+    .table-container .table tbody tr {
+      transition: background-color 0.15s;
+    }
+    .table-container .table tbody tr:hover {
+      background: #fafbfc !important;
+    }
+    .table-container .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Modal/Drawer footer btn → figma-btn style ── */
+    .modal-footer .btn,
+    .drawer-footer .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .modal-footer .btn-primary,
+    .drawer-footer .btn-primary {
+      background: #00CE8B !important;
+      color: white !important;
+      border: none !important;
+    }
+    .modal-footer .btn-primary:hover,
+    .drawer-footer .btn-primary:hover {
+      background: #00b87a !important;
+    }
+    .modal-footer .btn-outline,
+    .drawer-footer .btn-outline {
+      background: white !important;
+      color: #111317 !important;
+      border: 1px solid #e2e6ee !important;
+    }
+    .modal-footer .btn-outline:hover,
+    .drawer-footer .btn-outline:hover {
+      background: #fafbfc !important;
+      border-color: #d1d5db !important;
+    }
+
+    .figma-btn-danger {
+      background: white;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .figma-btn-danger:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+    .figma-btn-warning {
+      background: white;
+      color: #d97706;
+      border: 1px solid #fde68a;
+    }
+    .figma-btn-warning:hover {
+      background: #fffbeb;
+      border-color: #d97706;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6b7280;
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: #374151; }
+    .back-link svg { width: 16px; height: 16px; }
+
+    .dept-header {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .dept-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .dept-profile {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .dept-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dept-info h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .dept-info .dept-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .dept-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .dept-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .dept-stat {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 16px;
+    }
+    .dept-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .dept-stat-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .dept-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .dept-status-badge.active {
+      background: #cef5e6;
+      color: #00a86f;
+    }
+    .dept-status-badge.inactive {
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+    .dept-status-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Manager Card */
+    .manager-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .manager-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .manager-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .manager-card-title svg { width: 18px; height: 18px; color: #6b7280; }
+    .manager-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #e6faf5;
+      border: 1px solid #b3f0db;
+      border-radius: 12px;
+    }
+    .manager-info-row .manager-details {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .manager-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 16px;
+      background: #cef5e6;
+      color: #00a86f;
+    }
+    .manager-name { font-size: 15px; font-weight: 600; color: #111827; }
+    .manager-email { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .manager-badge { font-size: 11px; color: #00a86f; background: #cef5e6; padding: 2px 8px; border-radius: 6px; font-weight: 500; }
+    .no-manager {
+      padding: 24px;
+      text-align: center;
+      background: #f9fafb;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 12px;
+    }
+    .no-manager svg { width: 32px; height: 32px; color: #9ca3af; margin: 0 auto 8px; }
+    .no-manager p { font-size: 13px; color: #9ca3af; }
+
+    /* Employee Table Section */
+    .section-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .section-card-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .search-box {
+      position: relative;
+      width: 240px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 36px 8px 14px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #f9fafb;
+      transition: all 0.2s;
+      color: #374151;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: #00CE8B;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.1);
+    }
+    .search-box .search-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+    .emp-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Drawer Overlay */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-overlay .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 440px;
+      background: white;
+      transform: translateX(100%);
+      transition: transform 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-overlay.open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .drawer-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Row actions */
+    .row-actions { position: relative; }
+    .row-actions-trigger {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px; border: none;
+      background: transparent; color: #6b7280; cursor: pointer; transition: all 0.2s;
+    }
+    .row-actions-trigger:hover { background: #f3f4f6; color: #374151; }
+    .row-actions.open .row-actions-trigger { background: #f3f4f6; color: #374151; }
+    .row-actions-menu {
+      position: absolute; top: 100%; right: 0; min-width: 180px;
+      background: white; border: 1px solid var(--figma-border-subtle); border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 60; padding: 6px;
+      opacity: 0; visibility: hidden; transform: translateY(4px); transition: all 0.15s ease;
+    }
+    .row-actions.open .row-actions-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .row-actions-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 12px; border: none; background: transparent; color: #374151;
+      font-size: 13px; font-weight: 500; font-family: inherit; border-radius: 8px;
+      cursor: pointer; transition: background 0.15s; text-decoration: none; white-space: nowrap;
+    }
+    .row-actions-item:hover { background: #f3f4f6; }
+    .row-actions-item svg { width: 16px; height: 16px; color: #9ca3af; flex-shrink: 0; }
+    .row-actions-item:hover svg { color: #6b7280; }
+    .row-actions-divider { height: 1px; background: #f3f4f6; margin: 4px 0; }
+    .row-actions-item.danger { color: #dc2626; }
+    .row-actions-item.danger svg { color: #dc2626; }
+    .row-actions-item.danger:hover { background: #fef2f2; }
+
+    /* Confirm Modal */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .confirm-overlay.open { display: flex; }
+    .confirm-box {
+      background: white; border-radius: 16px; padding: 24px; max-width: 400px;
+      width: 100%; text-align: center;
+    }
+    .confirm-box h3 { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+    .confirm-box p { font-size: 14px; color: #6b7280; margin-bottom: 20px; }
+    .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-4" style="font-size:14px;color:#9ca3af;">
+          <a href="companies.html" class="back-link" style="color:#9ca3af;">الشركات</a>
+          <span>/</span>
+          <a href="company-details.html?id=1" class="back-link" style="color:#9ca3af;">شركة المياه الوطنية</a>
+          <span>/</span>
+          <span style="color:#374151;font-weight:500;">تقنية المعلومات</span>
+        </div>
+
+        <!-- Department Header -->
+        <div class="dept-header">
+          <div class="dept-header-top">
+            <div class="dept-profile">
+              <div class="dept-icon" style="background:#dbeafe;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              </div>
+              <div class="dept-info">
+                <h1>تقنية المعلومات</h1>
+                <div class="dept-subtitle">IT Department · شركة المياه الوطنية</div>
+              </div>
+            </div>
+            <div class="dept-actions figma-cta-group">
+              <span class="dept-status-badge active" id="deptStatusBadge"><span class="dept-status-badge-dot"></span>نشط</span>
+              <button class="figma-btn figma-btn-warning" onclick="toggleDeptStatus()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                تغيير الحالة
+              </button>
+              <button class="figma-btn figma-btn-outline" onclick="openDrawer('assignManagerDrawer')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                إضافة مدير
+              </button>
+              <button class="figma-btn figma-btn-primary" onclick="openDrawer('addEmployeeDeptDrawer')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                إضافة موظف
+              </button>
+            </div>
+          </div>
+          <div class="dept-stats">
+            <div class="dept-stat">
+              <div class="dept-stat-value latin-nums">85</div>
+              <div class="dept-stat-label">عدد الموظفين</div>
+            </div>
+            <div class="dept-stat">
+              <div class="dept-stat-value latin-nums">12,500</div>
+              <div class="dept-stat-label">رصيد القسم</div>
+            </div>
+            <div class="dept-stat">
+              <div class="dept-stat-value latin-nums" id="managerCountStat">2</div>
+              <div class="dept-stat-label">عدد المدراء</div>
+            </div>
+            <div class="dept-stat">
+              <div class="dept-stat-value latin-nums">15/01/2024</div>
+              <div class="dept-stat-label">تاريخ الإنشاء</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Managers Card -->
+        <div class="manager-card" id="managerCardSection">
+          <div class="manager-card-header">
+            <div class="manager-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              مدراء القسم
+              <span style="font-size:12px;font-weight:500;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:6px;" id="managerCountBadge">2</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openDrawer('assignManagerDrawer')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              إضافة مدير
+            </button>
+          </div>
+          <div id="managersListContainer">
+            <div style="display:flex;flex-direction:column;gap:10px;" id="managersList">
+              <!-- Manager 1 -->
+              <div class="manager-info-row" data-manager-id="ahmed">
+                <div class="manager-details">
+                  <div class="manager-avatar">أم</div>
+                  <div>
+                    <div class="manager-name">أحمد محمد الشهري</div>
+                    <div class="manager-email">ahmed.alshehri@nwc.com.sa · <span class="latin-nums">+966 55 123 4567</span></div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="manager-badge">مدير القسم</span>
+                  <button class="btn btn-ghost btn-sm text-red-500" onclick="removeManager('ahmed', 'أحمد محمد الشهري')" title="إزالة المدير" style="padding:4px;width:28px;height:28px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <!-- Manager 2 -->
+              <div class="manager-info-row" data-manager-id="sara">
+                <div class="manager-details">
+                  <div class="manager-avatar" style="background:#dbeafe;color:#2563eb;">سخ</div>
+                  <div>
+                    <div class="manager-name">سارة خالد العتيبي</div>
+                    <div class="manager-email">sara.alotaibi@nwc.com.sa · <span class="latin-nums">+966 55 987 6543</span></div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="manager-badge">مدير القسم</span>
+                  <button class="btn btn-ghost btn-sm text-red-500" onclick="removeManager('sara', 'سارة خالد العتيبي')" title="إزالة المدير" style="padding:4px;width:28px;height:28px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="noManagerDisplay" style="display:none;">
+            <div class="no-manager">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="23" y1="11" y2="11"/></svg>
+              <p>لا يوجد مدراء معينين لهذا القسم</p>
+              <button class="btn btn-primary btn-sm mt-4" onclick="openDrawer('assignManagerDrawer')">تعيين مدير</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employees List -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <div class="flex items-center gap-3">
+              <span class="section-card-title">موظفو القسم</span>
+              <span class="badge" style="background:#e5e7eb;color:#374151;font-size:12px;font-weight:600;">85 موظف</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="search-box">
+                <input type="text" placeholder="بحث عن موظف...">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openDrawer('addEmployeeDeptDrawer')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                إضافة موظف
+              </button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width:50px;">#</th>
+                  <th>الموظف</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>رقم الجوال</th>
+                  <th>الدور</th>
+                  <th>الحالة</th>
+                  <th style="width:60px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="latin-nums text-center">1</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#cef5e6;color:#00a86f;">أم</div>
+                      <div>
+                        <div class="font-medium">أحمد محمد الشهري</div>
+                        <div class="text-xs text-gray-500">EMP-001</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">ahmed.alshehri@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 123 4567</td>
+                  <td><span style="font-size:11px;color:#00a86f;background:#cef5e6;padding:2px 8px;border-radius:6px;font-weight:500;">مدير القسم</span></td>
+                  <td><span class="dept-status-badge active"><span class="dept-status-badge-dot"></span>نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=1" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item" onclick="removeManagerRole(1)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="23" y1="11" y2="11"/></svg>
+                          إزالة صلاحية المدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(1, 'أحمد محمد الشهري')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">2</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#dbeafe;color:#2563eb;">سخ</div>
+                      <div>
+                        <div class="font-medium">سارة خالد العتيبي</div>
+                        <div class="text-xs text-gray-500">EMP-008</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">sara.alotaibi@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 987 6543</td>
+                  <td><span style="font-size:11px;color:#00a86f;background:#cef5e6;padding:2px 8px;border-radius:6px;font-weight:500;">مدير القسم</span></td>
+                  <td><span class="dept-status-badge active"><span class="dept-status-badge-dot"></span>نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=8" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item" onclick="removeManagerRole(2)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="23" y1="11" y2="11"/></svg>
+                          إزالة صلاحية المدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(2, 'سارة خالد العتيبي')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">3</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#fef3c7;color:#d97706;">عب</div>
+                      <div>
+                        <div class="font-medium">عبدالرحمن خالد</div>
+                        <div class="text-xs text-gray-500">EMP-015</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">abdulrahman@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 234 5678</td>
+                  <td><span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:6px;font-weight:500;">موظف</span></td>
+                  <td><span class="dept-status-badge active"><span class="dept-status-badge-dot"></span>نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=15" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <button class="row-actions-item" onclick="promoteToManager(3, 'عبدالرحمن خالد')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          تعيين كمدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(3, 'عبدالرحمن خالد')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">4</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#fef3c7;color:#d97706;">نو</div>
+                      <div>
+                        <div class="font-medium">نورة السعيد</div>
+                        <div class="text-xs text-gray-500">EMP-023</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">nora@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 345 6789</td>
+                  <td><span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:6px;font-weight:500;">موظف</span></td>
+                  <td><span class="dept-status-badge active"><span class="dept-status-badge-dot"></span>نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=23" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <button class="row-actions-item" onclick="promoteToManager(4, 'نورة السعيد')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          تعيين كمدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(4, 'نورة السعيد')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">5</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#ede9fe;color:#7c3aed;">سل</div>
+                      <div>
+                        <div class="font-medium">سلطان الحربي</div>
+                        <div class="text-xs text-gray-500">EMP-041</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">sultan@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 456 7890</td>
+                  <td><span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:6px;font-weight:500;">موظف</span></td>
+                  <td><span class="dept-status-badge active"><span class="dept-status-badge-dot"></span>نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=41" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <button class="row-actions-item" onclick="promoteToManager(5, 'سلطان الحربي')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          تعيين كمدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(5, 'سلطان الحربي')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums text-center">6</td>
+                  <td>
+                    <div class="flex items-center gap-3">
+                      <div class="emp-avatar" style="background:#ffedd5;color:#ea580c;">هن</div>
+                      <div>
+                        <div class="font-medium">هند الشمري</div>
+                        <div class="text-xs text-gray-500">EMP-052</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums" style="direction:ltr;text-align:right;">hind@nwc.com.sa</td>
+                  <td class="latin-nums">+966 55 567 8901</td>
+                  <td><span style="font-size:11px;color:#6b7280;background:#f3f4f6;padding:2px 8px;border-radius:6px;font-weight:500;">موظف</span></td>
+                  <td><span class="dept-status-badge inactive"><span class="dept-status-badge-dot"></span>غير نشط</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="../users/employee-details.html?id=52" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض الملف الشخصي
+                        </a>
+                        <button class="row-actions-item" onclick="promoteToManager(6, 'هند الشمري')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                          تعيين كمدير
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item danger" onclick="removeEmployee(6, 'هند الشمري')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                          إزالة من القسم
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <div class="pagination">
+              <div class="pagination-size" style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6b7280;">
+                <span>عرض</span>
+                <select style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;">
+                  <option>10</option><option>25</option><option>50</option>
+                </select>
+                <span>عنصر</span>
+              </div>
+              <span class="pagination-info"><span class="latin-nums">1-10</span> من <span class="latin-nums">85</span></span>
+              <div class="pagination-pages">
+                <button class="pagination-btn" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <span style="color:#9ca3af;">...</span>
+                <button class="pagination-btn">9</button>
+                <button class="pagination-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Assign Manager Drawer -->
+  <div class="drawer-overlay" id="assignManagerDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">إضافة مدير للقسم</h2>
+        <button class="drawer-close" onclick="closeDrawer('assignManagerDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div style="background:#e6faf5;border:1px solid #b3f0db;border-radius:10px;padding:12px;margin-bottom:16px;font-size:13px;color:#00854f;display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          يمكن تعيين أكثر من مدير للقسم الواحد
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">المدراء الحاليون</label>
+          <div id="currentManagersList" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#cef5e6;color:#00a86f;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">أم</div>
+              <span style="font-size:13px;font-weight:500;">أحمد محمد الشهري</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#dbeafe;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;">سخ</div>
+              <span style="font-size:13px;font-weight:500;">سارة خالد العتيبي</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">اختر موظف لتعيينه كمدير إضافي <span class="text-red-500">*</span></label>
+          <select class="form-select" id="managerSelect">
+            <option value="">ابحث أو اختر موظف...</option>
+            <option value="abdulrahman">عبدالرحمن خالد</option>
+            <option value="nora">نورة السعيد</option>
+            <option value="sultan">سلطان الحربي</option>
+            <option value="hind">هند الشمري</option>
+          </select>
+          <div style="font-size:12px;color:#6b7280;margin-top:6px;">يتم عرض الموظفين غير المعينين كمدراء فقط</div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn btn-outline w-full" onclick="closeDrawer('assignManagerDrawer')">إلغاء</button>
+        <button class="btn btn-primary w-full" onclick="confirmAssignManager()">إضافة كمدير</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Employee Drawer -->
+  <div class="drawer-overlay" id="addEmployeeDeptDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">إضافة موظف للقسم</h2>
+        <button class="drawer-close" onclick="closeDrawer('addEmployeeDeptDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="form-group">
+          <label class="form-label">اختر موظف من الشركة <span class="text-red-500">*</span></label>
+          <select class="form-select" id="addEmployeeSelect">
+            <option value="">ابحث أو اختر موظف...</option>
+            <option value="ali">علي حسن الدوسري - بدون قسم</option>
+            <option value="reem">ريم عبدالله القحطاني - بدون قسم</option>
+            <option value="turki">تركي سعد المطيري - بدون قسم</option>
+            <option value="maha">مها إبراهيم السبيعي - بدون قسم</option>
+            <option value="abdulaziz">عبدالعزيز فهد الشهري - بدون قسم</option>
+          </select>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn btn-outline w-full" onclick="closeDrawer('addEmployeeDeptDrawer')">إلغاء</button>
+        <button class="btn btn-primary w-full" onclick="confirmAddEmployee()">إضافة للقسم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="confirm-overlay" id="confirmModal">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">تأكيد</h3>
+      <p id="confirmMessage">هل أنت متأكد؟</p>
+      <div class="confirm-actions">
+        <button class="btn btn-outline" onclick="document.getElementById('confirmModal').classList.remove('open')">إلغاء</button>
+        <button class="btn btn-danger" id="confirmAction" onclick="">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Drawer functions
+    function openDrawer(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close drawers on overlay click
+    document.querySelectorAll('.drawer-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // Row actions
+    function toggleRowActions(btn) {
+      const parent = btn.closest('.row-actions');
+      const wasOpen = parent.classList.contains('open');
+      document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) parent.classList.add('open');
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.row-actions')) {
+        document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    // Toggle department status
+    function toggleDeptStatus() {
+      const badge = document.getElementById('deptStatusBadge');
+      if (badge.classList.contains('active')) {
+        badge.classList.remove('active');
+        badge.classList.add('inactive');
+        badge.innerHTML = '<span class="dept-status-badge-dot"></span>غير نشط';
+        showToast('تم تعطيل القسم', 'warning');
+      } else {
+        badge.classList.remove('inactive');
+        badge.classList.add('active');
+        badge.innerHTML = '<span class="dept-status-badge-dot"></span>نشط';
+        showToast('تم تفعيل القسم', 'success');
+      }
+    }
+
+    // Update manager count display
+    function updateManagerCount() {
+      const count = document.querySelectorAll('#managersList .manager-info-row').length;
+      document.getElementById('managerCountStat').textContent = count;
+      document.getElementById('managerCountBadge').textContent = count;
+      if (count === 0) {
+        document.getElementById('managersListContainer').style.display = 'none';
+        document.getElementById('noManagerDisplay').style.display = '';
+      } else {
+        document.getElementById('managersListContainer').style.display = '';
+        document.getElementById('noManagerDisplay').style.display = 'none';
+      }
+    }
+
+    // Assign (add) manager from drawer
+    function confirmAssignManager() {
+      const select = document.getElementById('managerSelect');
+      if (!select.value) { showToast('يرجى اختيار موظف', 'error'); return; }
+      const name = select.options[select.selectedIndex].text;
+      const id = select.value;
+      const initials = name.substring(0,1) + name.split(' ')[1]?.substring(0,1) || '';
+      const colors = [
+        {bg:'#cef5e6',fg:'#00a86f'},{bg:'#dbeafe',fg:'#2563eb'},{bg:'#fef3c7',fg:'#d97706'},
+        {bg:'#ede9fe',fg:'#7c3aed'},{bg:'#ffedd5',fg:'#ea580c'},{bg:'#fce7f3',fg:'#db2777'}
+      ];
+      const c = colors[document.querySelectorAll('#managersList .manager-info-row').length % colors.length];
+      const newRow = document.createElement('div');
+      newRow.className = 'manager-info-row';
+      newRow.setAttribute('data-manager-id', id);
+      newRow.innerHTML = '<div class="manager-details">' +
+        '<div class="manager-avatar" style="background:'+c.bg+';color:'+c.fg+';">'+initials+'</div>' +
+        '<div><div class="manager-name">'+name+'</div>' +
+        '<div class="manager-email">'+id+'@nwc.com.sa</div></div></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<span class="manager-badge">مدير القسم</span>' +
+        '<button class="btn btn-ghost btn-sm text-red-500" onclick="removeManager(\''+id+'\', \''+name+'\')" title="إزالة المدير" style="padding:4px;width:28px;height:28px;">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>';
+      document.getElementById('managersList').appendChild(newRow);
+      updateManagerCount();
+      closeDrawer('assignManagerDrawer');
+      showToast('تم تعيين ' + name + ' كمدير للقسم', 'success');
+      select.value = '';
+    }
+
+    // Remove a specific manager
+    function removeManager(managerId, managerName) {
+      showConfirm('إزالة المدير', 'هل أنت متأكد من إزالة ' + managerName + ' من مدراء القسم؟', function() {
+        const row = document.querySelector('#managersList .manager-info-row[data-manager-id="'+managerId+'"]');
+        if (row) row.remove();
+        updateManagerCount();
+        showToast('تم إزالة ' + managerName + ' من مدراء القسم', 'warning');
+      });
+    }
+
+    // Remove manager role from employees table
+    function removeManagerRole(empId) {
+      document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      showConfirm('إزالة صلاحية المدير', 'هل أنت متأكد من إزالة صلاحية المدير عن هذا الموظف؟', function() {
+        showToast('تم إزالة صلاحية المدير', 'warning');
+      });
+    }
+
+    // Promote employee to manager (adds to managers list)
+    function promoteToManager(empId, name) {
+      document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      const id = name.replace(/\s+/g, '_').toLowerCase();
+      const colors = [
+        {bg:'#cef5e6',fg:'#00a86f'},{bg:'#dbeafe',fg:'#2563eb'},{bg:'#fef3c7',fg:'#d97706'},
+        {bg:'#ede9fe',fg:'#7c3aed'},{bg:'#ffedd5',fg:'#ea580c'},{bg:'#fce7f3',fg:'#db2777'}
+      ];
+      const c = colors[document.querySelectorAll('#managersList .manager-info-row').length % colors.length];
+      const initials = name.substring(0,1) + (name.split(' ')[1]?.substring(0,1) || '');
+      const newRow = document.createElement('div');
+      newRow.className = 'manager-info-row';
+      newRow.setAttribute('data-manager-id', id);
+      newRow.innerHTML = '<div class="manager-details">' +
+        '<div class="manager-avatar" style="background:'+c.bg+';color:'+c.fg+';">'+initials+'</div>' +
+        '<div><div class="manager-name">'+name+'</div>' +
+        '<div class="manager-email">'+id+'@nwc.com.sa</div></div></div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<span class="manager-badge">مدير القسم</span>' +
+        '<button class="btn btn-ghost btn-sm text-red-500" onclick="removeManager(\''+id+'\', \''+name+'\')" title="إزالة المدير" style="padding:4px;width:28px;height:28px;">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>';
+      document.getElementById('managersList').appendChild(newRow);
+      updateManagerCount();
+      showToast('تم تعيين ' + name + ' كمدير للقسم', 'success');
+    }
+
+    // Add employee
+    function confirmAddEmployee() {
+      const select = document.getElementById('addEmployeeSelect');
+      if (!select.value) { showToast('يرجى اختيار موظف', 'error'); return; }
+      const name = select.options[select.selectedIndex].text.split(' - ')[0];
+      closeDrawer('addEmployeeDeptDrawer');
+      showToast('تم إضافة ' + name + ' للقسم بنجاح', 'success');
+    }
+
+    // Remove employee
+    function removeEmployee(empId, name) {
+      document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      showConfirm('إزالة موظف', 'هل أنت متأكد من إزالة ' + name + ' من هذا القسم؟', function() {
+        showToast('تم إزالة ' + name + ' من القسم', 'warning');
+      });
+    }
+
+    // Confirm modal helper
+    function showConfirm(title, message, callback) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const actionBtn = document.getElementById('confirmAction');
+      actionBtn.onclick = function() {
+        document.getElementById('confirmModal').classList.remove('open');
+        callback();
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    // Toast
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      let icon = '';
+      if (type === 'success') icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      else if (type === 'warning') icon = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>';
+      else if (type === 'error') icon = '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>';
+      else icon = '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      toast.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + icon + '</svg><span>' + message + '</span>';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // ESC to close
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.drawer-overlay.open').forEach(d => { d.classList.remove('open'); });
+        document.getElementById('confirmModal').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+</body>
+</html>

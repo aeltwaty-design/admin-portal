@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سجل عمليات النقاط - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">سجل عمليات النقاط</h1>
+            <p class="text-sm text-gray-500 mt-1">سجل جميع عمليات النقاط في النظام</p>
+          </div>
+          <div class="flex gap-3">
+            <button class="btn btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              تصدير
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">25.5M</div>
+              <div class="stats-card-label">إجمالي النقاط الممنوحة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/>
+                <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">18.2M</div>
+              <div class="stats-card-label">النقاط المستخدمة</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">2.1M</div>
+              <div class="stats-card-label">نقاط منتهية الصلاحية</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m19 9-5 5-4-4-3 3"/><path d="M3 3v18h18"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">15,420</div>
+              <div class="stats-card-label">عمليات اليوم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-6">
+          <div class="card-body">
+            <div class="grid grid-cols-4 gap-4">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">نوع العملية</label>
+                <select class="form-select">
+                  <option value="">الكل</option>
+                  <option value="grant">إضافة نقاط</option>
+                  <option value="redeem">استخدام</option>
+                  <option value="withdraw">سحب</option>
+                  <option value="expire">انتهاء صلاحية</option>
+                  <option value="transfer">تحويل</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">الشركة</label>
+                <select class="form-select">
+                  <option value="">جميع الشركات</option>
+                  <option value="1">شركة المياه الوطنية</option>
+                  <option value="2">أرامكو السعودية</option>
+                  <option value="3">شركة الكهرباء</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">من تاريخ</label>
+                <input type="date" class="form-input latin-nums">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">إلى تاريخ</label>
+                <input type="date" class="form-input latin-nums">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operations Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">سجل العمليات</h3>
+            <div class="header-search" style="width: 250px;">
+              <input type="text" class="header-search-input" placeholder="بحث...">
+              <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/></svg>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>رقم العملية</th>
+                  <th>الشركة</th>
+                  <th>الموظف</th>
+                  <th>النوع</th>
+                  <th>النقاط</th>
+                  <th>التاريخ</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="latin-nums">#OP-001245</td>
+                  <td>شركة المياه الوطنية</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أحمد محمد</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge badge-success">إضافة</span></td>
+                  <td class="latin-nums text-green-600 font-semibold">+500</td>
+                  <td class="latin-nums">22/01/2026 10:30</td>
+                  <td><span class="badge badge-success">مكتمل</span></td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">#OP-001244</td>
+                  <td>أرامكو السعودية</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">خ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">خالد العتيبي</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #DBEAFE; color: #1D4ED8;">استخدام</span></td>
+                  <td class="latin-nums text-red-500 font-semibold">-200</td>
+                  <td class="latin-nums">22/01/2026 09:45</td>
+                  <td><span class="badge badge-success">مكتمل</span></td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">#OP-001243</td>
+                  <td>شركة الكهرباء</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سارة أحمد</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #FEF3C7; color: #D97706;">سحب</span></td>
+                  <td class="latin-nums text-orange-500 font-semibold">-1,000</td>
+                  <td class="latin-nums">22/01/2026 09:15</td>
+                  <td><span class="badge badge-warning">قيد المعالجة</span></td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">#OP-001242</td>
+                  <td>شركة المياه الوطنية</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">محمد علي</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #F3E8FF; color: #9333EA;">تحويل</span></td>
+                  <td class="latin-nums text-purple-600 font-semibold">-150</td>
+                  <td class="latin-nums">22/01/2026 08:30</td>
+                  <td><span class="badge badge-success">مكتمل</span></td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">#OP-001241</td>
+                  <td>أرامكو السعودية</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">ف</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">فاطمة السعيد</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge" style="background: #FEE2E2; color: #DC2626;">انتهاء</span></td>
+                  <td class="latin-nums text-gray-400 font-semibold">-300</td>
+                  <td class="latin-nums">22/01/2026 00:00</td>
+                  <td><span class="badge" style="background: #F3F4F6; color: #6B7280;">منتهي</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-500">عرض 1-5 من 15,420 عملية</div>
+              <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm" disabled>السابق</button>
+                <button class="btn btn-outline btn-sm">التالي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+</body>
+</html>
+

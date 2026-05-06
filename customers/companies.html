@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الشركات - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+
+    /* ── Drawer Overlay ── */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-overlay .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      z-index: 1001;
+    }
+    .drawer-overlay.open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drawer-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .drawer-body {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .drawer-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    /* ── Modal Overlay ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-overlay .modal {
+      position: relative;
+      top: auto;
+      left: auto;
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow: hidden;
+      transform: scale(0.9);
+      transition: transform 0.3s, opacity 0.3s, visibility 0.3s;
+    }
+    .modal-overlay.open .modal {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      max-height: calc(90vh - 140px);
+    }
+    .modal-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    /* ── Invitation Type Buttons ── */
+    .invitation-modal-type {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .invitation-type-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .invitation-type-btn:hover {
+      border-color: #00CE8B;
+    }
+    .invitation-type-btn.active {
+      border-color: #00CE8B;
+      background: #e6faf5;
+    }
+    .invitation-type-btn svg {
+      width: 32px;
+      height: 32px;
+      margin: 0 auto 8px;
+      color: #6b7280;
+    }
+    .invitation-type-btn.active svg {
+      color: #00CE8B;
+    }
+    .invitation-type-btn-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary);
+    }
+    .invitation-type-btn.active .invitation-type-btn-title {
+      color: #00CE8B;
+    }
+
+    /* ── Figma-style Stats Cards ── */
+    .figma-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .figma-stat-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 16px;
+    }
+    .figma-stat-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      flex: 1;
+    }
+    .figma-stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--figma-text-primary);
+      line-height: 1.4;
+    }
+    .figma-stat-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--figma-text-primary);
+      line-height: 1.5;
+    }
+    .figma-stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .figma-stat-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+    .figma-stat-icon.purple { background: var(--figma-bg-purple); color: #6c63ff; }
+    .figma-stat-icon.yellow { background: var(--figma-bg-yellow); color: #f5a623; }
+    .figma-stat-icon.teal { background: var(--figma-bg-teal); color: #00ce8b; }
+    .figma-stat-icon.blue { background: var(--figma-bg-blue); color: #3b9db5; }
+
+    /* ── Figma-style Underline Tabs ── */
+    .figma-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      overflow-x: auto;
+    }
+    .figma-tab {
+      padding: 18px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .figma-tab:hover {
+      color: var(--figma-text-primary);
+    }
+    .figma-tab.active {
+      color: var(--figma-accent);
+      border-bottom-color: var(--figma-accent);
+      font-weight: 600;
+    }
+    .figma-tab .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-inline-start: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f3f4f6;
+      color: var(--figma-text-secondary);
+      border-radius: 10px;
+    }
+    .figma-tab.active .tab-count {
+      background: #e6faf7;
+      color: var(--figma-accent);
+    }
+
+    /* ── Figma-style Table ── */
+    .figma-table-card {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .figma-table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .figma-table-search {
+      position: relative;
+      width: 320px;
+    }
+    .figma-table-search input {
+      width: 100%;
+      padding: 10px 40px 10px 16px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      transition: all 0.2s;
+      color: var(--figma-text-primary);
+    }
+    .figma-table-search input:focus {
+      outline: none;
+      border-color: var(--figma-accent);
+      box-shadow: 0 0 0 3px rgba(0,206,139,0.1);
+    }
+    .figma-table-search input::placeholder {
+      color: #9ca3af;
+    }
+    .figma-table-search .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #9ca3af;
+      pointer-events: none;
+    }
+    .figma-table-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .table-container {
+      overflow: visible;
+    }
+    .figma-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .figma-table th {
+      padding: 18px 24px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary);
+      background: white;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      white-space: nowrap;
+    }
+    .figma-table td {
+      padding: 16px 24px;
+      text-align: right;
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      border-bottom: 1px solid var(--figma-border-subtle);
+      vertical-align: middle;
+      height: 90px;
+    }
+    .figma-table tbody tr {
+      transition: background-color 0.15s;
+    }
+    .figma-table tbody tr:hover {
+      background: #fafbfc;
+    }
+    .figma-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ── Company Cell ── */
+    .company-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .company-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .company-status-dot.active { background: var(--figma-accent); }
+    .company-status-dot.inactive { background: #ef4444; }
+    .company-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-primary);
+    }
+    .company-link {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .company-link:hover .company-name {
+      color: var(--figma-accent);
+    }
+    .company-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* ── Account Type Cell ── */
+    .account-type-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .account-type-label {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .account-type-link {
+      font-size: 14px;
+      color: var(--figma-accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* ── Tag Badge ── */
+    .figma-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      background: #e6faf7;
+      color: var(--figma-accent);
+    }
+
+    /* ── Employee Count ── */
+    .employee-count {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .employee-count-bar {
+      width: 60px;
+      height: 6px;
+      background: #f1f3f9;
+      border-radius: 3px;
+      overflow: hidden;
+      direction: ltr;
+    }
+    .employee-count-fill {
+      height: 100%;
+      background: var(--figma-accent);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+    .employee-count-fill.warning {
+      background: #f5a623;
+    }
+    .employee-count-fill.danger {
+      background: #ef4444;
+    }
+
+    /* ── Row Actions ── */
+    .row-actions {
+      position: relative;
+    }
+    .row-actions-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .row-actions-trigger:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .row-actions.open .row-actions-trigger {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .row-actions-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      min-width: 180px;
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.04);
+      z-index: 60;
+      padding: 6px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: all 0.15s ease;
+    }
+    .row-actions.open .row-actions-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .row-actions-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: var(--figma-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .row-actions-item:hover {
+      background: #f3f4f6;
+    }
+    .row-actions-item svg {
+      width: 16px;
+      height: 16px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+    .row-actions-item:hover svg {
+      color: #6b7280;
+    }
+    .row-actions-divider {
+      height: 1px;
+      background: var(--figma-border-subtle);
+      margin: 4px 0;
+    }
+    .row-actions-item.toggle-item {
+      justify-content: space-between;
+    }
+    .row-actions-item.toggle-item .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .row-actions-item.danger {
+      color: #dc2626;
+    }
+    .row-actions-item.danger svg {
+      color: #dc2626;
+    }
+    .row-actions-item.danger:hover {
+      background: #fef2f2;
+    }
+
+    /* ── Subscription End Date ── */
+    .sub-end-date {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sub-end-date .date {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-primary);
+    }
+    .sub-end-date .remaining {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .sub-end-date .remaining.warning {
+      color: #f5a623;
+    }
+    .sub-end-date .remaining.danger {
+      color: #ef4444;
+    }
+
+    /* ── Last Update ── */
+    .last-update {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .last-update .update-date {
+      font-size: 14px;
+      color: var(--figma-text-primary);
+    }
+    .last-update .update-by {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    /* ── Status Toggle (small) ── */
+    .status-toggle-sm {
+      width: 34px;
+      height: 18px;
+      background: #d1d5db;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-toggle-sm::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    }
+    .status-toggle-sm.active {
+      background: var(--figma-accent);
+    }
+    .status-toggle-sm.active::after {
+      transform: translateX(-16px);
+    }
+
+    /* ── Figma Pagination ── */
+    .figma-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .figma-pagination-info {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .figma-pagination-pages {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .figma-page-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .figma-page-btn:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+    .figma-page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .figma-page-btn.active {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-pagination-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .figma-pagination-size select {
+      padding: 6px 10px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--figma-text-primary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ── Filter Button ── */
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      background: white;
+      color: var(--figma-text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+    .filter-btn svg {
+      width: 16px;
+      height: 16px;
+      color: #6b7280;
+    }
+    .filter-btn .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background: var(--figma-accent);
+      color: white;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* ── Filter Panel ── */
+    .filter-panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .filter-panel-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .filter-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 340px;
+      height: 100%;
+      background: white;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+      z-index: 101;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .filter-panel-overlay.open .filter-panel {
+      transform: translateX(0);
+    }
+    .filter-panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .filter-panel-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-panel-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .filter-panel-body {
+      flex: 1;
+      padding: 20px 24px;
+      overflow-y: auto;
+    }
+    .filter-panel-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+      display: flex;
+      gap: 10px;
+    }
+    .filter-panel-footer .btn {
+      flex: 1;
+    }
+    .filter-group {
+      margin-bottom: 24px;
+    }
+    .filter-group-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--figma-text-secondary);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .filter-group select {
+      width: 100%;
+      padding: 10px 14px;
+      padding-left: 36px;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: white;
+      color: var(--figma-text-secondary);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 12px center;
+      transition: all 0.2s;
+    }
+    .filter-group select:focus {
+      outline: none;
+      border-color: var(--figma-accent);
+      box-shadow: 0 0 0 3px rgba(0,206,139,0.1);
+    }
+    .filter-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .filter-check-item:hover {
+      background: #fafbfc;
+    }
+    .filter-check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--figma-accent);
+      cursor: pointer;
+    }
+    .filter-check-item span {
+      font-size: 13px;
+      color: var(--figma-text-secondary);
+    }
+
+    /* ── Misc ── */
+    .toast-error {
+      background: #fef2f2 !important;
+      border-color: #fecaca !important;
+      color: #dc2626 !important;
+    }
+    .toast-error svg {
+      color: #dc2626 !important;
+    }
+    .drawer-section {
+      margin-bottom: 24px;
+    }
+    .drawer-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--figma-text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-section-title svg {
+      width: 16px;
+      height: 16px;
+      color: #6b7280;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .checkbox-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: #00CE8B !important;
+    }
+    input[type="radio"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid #CCD2E0;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      flex-shrink: 0;
+    }
+    input[type="radio"]:checked {
+      background: #00CE8B;
+      border-color: #00CE8B;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8L6.5 11L12.5 5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .checkbox-item label {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      cursor: pointer;
+    }
+    .upload-area {
+      border: 2px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-area:hover {
+      border-color: var(--figma-accent);
+      background: #e6faf7;
+    }
+    .upload-area svg {
+      width: 40px;
+      height: 40px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    .upload-area-text {
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .upload-area-hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .toggle-group:last-child {
+      border-bottom: none;
+    }
+    .toggle-label {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-switch.active {
+      background: var(--figma-accent);
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .toggle-switch.active::after {
+      transform: translateX(-20px);
+    }
+
+    /* ── Status Badge (Figma aligned) ── */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-badge.paid {
+      background: #e6faf7;
+      color: var(--figma-accent);
+    }
+    .status-badge.unpaid {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+    .status-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ── Page Header ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--figma-text-primary);
+    }
+    .page-header-desc {
+      font-size: 14px;
+      color: var(--figma-text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div>
+            <div class="page-header-title">الشركات</div>
+            <div class="page-header-desc">إدارة الشركات المشتركة في برامج الولاء</div>
+          </div>
+          <div class="figma-cta-group">
+            <a href="bulk-retailer-visibility.html" class="figma-btn figma-btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                <path d="M2 7h20"/>
+              </svg>
+              إدارة ظهور التجار
+            </a>
+            <button class="figma-btn figma-btn-outline" onclick="openModal('invitationModal')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              إرسال دعوة
+            </button>
+            <a href="add-company.html" class="figma-btn figma-btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"/><path d="M12 5v14"/>
+              </svg>
+              إضافة شركة
+            </a>
+          </div>
+        </div>
+
+        <!-- Figma-style Stats Row -->
+        <div class="figma-stats-row">
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">156</div>
+              <div class="figma-stat-label">إجمالي الشركات</div>
+            </div>
+            <div class="figma-stat-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">142</div>
+              <div class="figma-stat-label">نشط</div>
+            </div>
+            <div class="figma-stat-icon teal">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">125K</div>
+              <div class="figma-stat-label">إجمالي الموظفين</div>
+            </div>
+            <div class="figma-stat-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="figma-stat-card">
+            <div class="figma-stat-info">
+              <div class="figma-stat-value latin-nums">25M</div>
+              <div class="figma-stat-label">إجمالي النقاط</div>
+            </div>
+            <div class="figma-stat-icon yellow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Figma-style Table Card -->
+        <div class="figma-table-card">
+          <!-- Tabs -->
+          <div class="figma-tabs">
+            <button class="figma-tab active" data-filter="all">
+              الكل
+              <span class="tab-count latin-nums">156</span>
+            </button>
+            <button class="figma-tab" data-filter="paid">
+              مدفوع
+              <span class="tab-count latin-nums">120</span>
+            </button>
+            <button class="figma-tab" data-filter="unpaid">
+              غير مدفوع
+              <span class="tab-count latin-nums">28</span>
+            </button>
+          </div>
+          <!-- Toolbar -->
+          <div class="figma-table-toolbar">
+            <div class="figma-table-search">
+              <input type="text" placeholder="بحث عن شركة..." id="companySearch">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <div class="figma-table-actions">
+              <button class="filter-btn" onclick="openFilterPanel()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+                تصفية
+              </button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="figma-table">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">الرقم</th>
+                  <th>اسم الشركة</th>
+                  <th>الخطة</th>
+                  <th>مدير الحساب</th>
+                  <th>الموظفين</th>
+                  <th>انتهاء الاشتراك</th>
+                  <th>آخر تحديث</th>
+                  <th>الحالة</th>
+                  <th style="width: 70px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="latin-nums" style="text-align: center;">520</td>
+                  <td>
+                    <a href="company-details.html?id=1" class="company-link">
+                      <div class="company-cell">
+                        <span class="company-status-dot active"></span>
+                        <span class="company-name">شركة المياه الوطنية</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="figma-tag">اساسي</span></td>
+                  <td>عبدالله محمد</td>
+                  <td>
+                    <div class="employee-count">
+                      <span class="latin-nums">1,250 / 1,500</span>
+                      <div class="employee-count-bar">
+                        <div class="employee-count-fill warning" style="width: 83%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sub-end-date">
+                      <span class="date">30 يونيو 2026</span>
+                      <span class="remaining">متبقي 142 يوم</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="last-update">
+                      <span class="update-date">5 فبراير 2026</span>
+                      <span class="update-by">عبدالله محمد</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge paid"><span class="status-badge-dot"></span>مدفوع</span></td>
+                  <td style="text-align: center;">
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="company-details.html?id=1" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="openEditCompany(1)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          تعديل
+                        </button>
+                        <button class="row-actions-item" onclick="sendInvitation(1)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                          إرسال دعوة
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item toggle-item" onclick="toggleRowStatus(this, event)">
+                          <span class="toggle-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                            تفعيل / تعطيل
+                          </span>
+                          <div class="status-toggle-sm active" data-company="1"></div>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums" style="text-align: center;">520</td>
+                  <td>
+                    <a href="company-details.html?id=2" class="company-link">
+                      <div class="company-cell">
+                        <span class="company-status-dot active"></span>
+                        <span class="company-name">أرامكو السعودية</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="figma-tag">ذهبي</span></td>
+                  <td>نورة السعيد</td>
+                  <td>
+                    <div class="employee-count">
+                      <span class="latin-nums">8,500 / 10,000</span>
+                      <div class="employee-count-bar">
+                        <div class="employee-count-fill warning" style="width: 85%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sub-end-date">
+                      <span class="date">15 ديسمبر 2026</span>
+                      <span class="remaining">متبقي 310 يوم</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="last-update">
+                      <span class="update-date">1 فبراير 2026</span>
+                      <span class="update-by">نورة السعيد</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge paid"><span class="status-badge-dot"></span>مدفوع</span></td>
+                  <td style="text-align: center;">
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="company-details.html?id=2" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="openEditCompany(2)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          تعديل
+                        </button>
+                        <button class="row-actions-item" onclick="sendInvitation(2)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                          إرسال دعوة
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item toggle-item" onclick="toggleRowStatus(this, event)">
+                          <span class="toggle-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                            تفعيل / تعطيل
+                          </span>
+                          <div class="status-toggle-sm active" data-company="2"></div>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums" style="text-align: center;">520</td>
+                  <td>
+                    <a href="company-details.html?id=3" class="company-link">
+                      <div class="company-cell">
+                        <span class="company-status-dot inactive"></span>
+                        <span class="company-name">STC</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="figma-tag">بلاتيني</span></td>
+                  <td>فهد العتيبي</td>
+                  <td>
+                    <div class="employee-count">
+                      <span class="latin-nums">5,200 / 8,000</span>
+                      <div class="employee-count-bar">
+                        <div class="employee-count-fill" style="width: 65%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sub-end-date">
+                      <span class="date">10 مارس 2026</span>
+                      <span class="remaining danger">متبقي 30 يوم</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="last-update">
+                      <span class="update-date">28 يناير 2026</span>
+                      <span class="update-by">فهد العتيبي</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge unpaid"><span class="status-badge-dot"></span>غير مدفوع</span></td>
+                  <td style="text-align: center;">
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="company-details.html?id=3" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="openEditCompany(3)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          تعديل
+                        </button>
+                        <button class="row-actions-item" onclick="sendInvitation(3)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                          إرسال دعوة
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item toggle-item" onclick="toggleRowStatus(this, event)">
+                          <span class="toggle-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                            تفعيل / تعطيل
+                          </span>
+                          <div class="status-toggle-sm active" data-company="3"></div>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums" style="text-align: center;">520</td>
+                  <td>
+                    <a href="company-details.html?id=4" class="company-link">
+                      <div class="company-cell">
+                        <span class="company-status-dot inactive"></span>
+                        <span class="company-name">سابك</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="figma-tag">فضي</span></td>
+                  <td>سلمان الحربي</td>
+                  <td>
+                    <div class="employee-count">
+                      <span class="latin-nums">3,100 / 5,000</span>
+                      <div class="employee-count-bar">
+                        <div class="employee-count-fill" style="width: 62%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sub-end-date">
+                      <span class="date">20 سبتمبر 2026</span>
+                      <span class="remaining">متبقي 224 يوم</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="last-update">
+                      <span class="update-date">15 يناير 2026</span>
+                      <span class="update-by">سلمان الحربي</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge unpaid"><span class="status-badge-dot"></span>غير مدفوع</span></td>
+                  <td style="text-align: center;">
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="company-details.html?id=4" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="openEditCompany(4)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          تعديل
+                        </button>
+                        <button class="row-actions-item" onclick="sendInvitation(4)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                          إرسال دعوة
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item toggle-item" onclick="toggleRowStatus(this, event)">
+                          <span class="toggle-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                            تفعيل / تعطيل
+                          </span>
+                          <div class="status-toggle-sm" data-company="4"></div>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums" style="text-align: center;">520</td>
+                  <td>
+                    <a href="company-details.html?id=5" class="company-link">
+                      <div class="company-cell">
+                        <span class="company-status-dot active"></span>
+                        <span class="company-name">نيوم</span>
+                      </div>
+                    </a>
+                  </td>
+                  <td><span class="figma-tag">بلاتيني</span></td>
+                  <td>هند الشمري</td>
+                  <td>
+                    <div class="employee-count">
+                      <span class="latin-nums">2,800 / 3,000</span>
+                      <div class="employee-count-bar">
+                        <div class="employee-count-fill danger" style="width: 93%;"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="sub-end-date">
+                      <span class="date">1 أغسطس 2026</span>
+                      <span class="remaining">متبقي 174 يوم</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="last-update">
+                      <span class="update-date">7 فبراير 2026</span>
+                      <span class="update-by">هند الشمري</span>
+                    </div>
+                  </td>
+                  <td><span class="status-badge paid"><span class="status-badge-dot"></span>مدفوع</span></td>
+                  <td style="text-align: center;">
+                    <div class="row-actions">
+                      <button class="row-actions-trigger" onclick="toggleRowActions(this)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                      </button>
+                      <div class="row-actions-menu">
+                        <a href="company-details.html?id=5" class="row-actions-item">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          عرض التفاصيل
+                        </a>
+                        <button class="row-actions-item" onclick="openEditCompany(5)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          تعديل
+                        </button>
+                        <button class="row-actions-item" onclick="sendInvitation(5)">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                          إرسال دعوة
+                        </button>
+                        <div class="row-actions-divider"></div>
+                        <button class="row-actions-item toggle-item" onclick="toggleRowStatus(this, event)">
+                          <span class="toggle-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64A9 9 0 1 1 5.64 6.64"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
+                            تفعيل / تعطيل
+                          </span>
+                          <div class="status-toggle-sm active" data-company="5"></div>
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Figma Pagination -->
+          <div class="figma-pagination">
+            <div class="figma-pagination-info">
+              عرض <span class="latin-nums">1-10</span> من <span class="latin-nums">200</span> نتيجة
+            </div>
+            <div class="figma-pagination-pages">
+              <button class="figma-page-btn" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              <button class="figma-page-btn latin-nums active">1</button>
+              <button class="figma-page-btn latin-nums">2</button>
+              <button class="figma-page-btn latin-nums">3</button>
+              <span style="color: #9ca3af; padding: 0 4px;">...</span>
+              <button class="figma-page-btn latin-nums">10</button>
+              <button class="figma-page-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+            </div>
+            <div class="figma-pagination-size">
+              <span>نتائج في كل صفحة</span>
+              <select>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Filter Panel -->
+  <div class="filter-panel-overlay" id="filterPanel">
+    <div class="filter-panel" onclick="event.stopPropagation()">
+      <div class="filter-panel-header">
+        <h3 class="filter-panel-title">تصفية النتائج</h3>
+        <button class="filter-panel-close" onclick="closeFilterPanel()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="filter-panel-body">
+        <div class="filter-group">
+          <label class="filter-group-label">الخطة</label>
+          <div class="filter-check-list">
+            <label class="filter-check-item">
+              <input type="checkbox" value="platinum" data-filter-group="plan">
+              <span>برنامج بلاتيني</span>
+            </label>
+            <label class="filter-check-item">
+              <input type="checkbox" value="gold" data-filter-group="plan">
+              <span>برنامج ذهبي</span>
+            </label>
+            <label class="filter-check-item">
+              <input type="checkbox" value="silver" data-filter-group="plan">
+              <span>برنامج فضي</span>
+            </label>
+            <label class="filter-check-item">
+              <input type="checkbox" value="bronze" data-filter-group="plan">
+              <span>برنامج برونزي</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-group-label">مدير الحساب</label>
+          <select id="filterAccountManager">
+            <option value="">الكل</option>
+            <option value="عبدالله محمد">عبدالله محمد</option>
+            <option value="نورة السعيد">نورة السعيد</option>
+            <option value="فهد العتيبي">فهد العتيبي</option>
+            <option value="سلمان الحربي">سلمان الحربي</option>
+            <option value="هند الشمري">هند الشمري</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-group-label">حالة الدفع</label>
+          <div class="filter-check-list">
+            <label class="filter-check-item">
+              <input type="checkbox" value="paid" data-filter-group="status">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#00a86f;"></span>
+                مدفوع
+              </span>
+            </label>
+            <label class="filter-check-item">
+              <input type="checkbox" value="unpaid" data-filter-group="status">
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#dc2626;"></span>
+                غير مدفوع
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="filter-panel-footer">
+        <button class="btn btn-outline" onclick="resetFilters()">مسح الفلاتر</button>
+        <button class="btn btn-primary" onclick="applyFilters()">تطبيق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invitation Modal -->
+  <div class="modal-overlay" id="invitationModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 class="modal-title">إرسال دعوة</h3>
+        <button class="modal-close" onclick="closeModal('invitationModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="invitation-modal-type">
+          <div class="invitation-type-btn active" onclick="selectInvitationType('company', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+            <div class="invitation-type-btn-title">شركة جديدة</div>
+          </div>
+          <div class="invitation-type-btn" onclick="selectInvitationType('employees', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div class="invitation-type-btn-title">موظفين</div>
+          </div>
+        </div>
+
+        <!-- Company Invitation Form -->
+        <div id="companyInvitationForm">
+          <div class="form-group">
+            <label class="form-label">اسم الشركة <span class="text-red-500">*</span></label>
+            <input type="text" class="form-input" placeholder="اسم الشركة">
+          </div>
+          <div class="form-group">
+            <label class="form-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
+            <input type="email" class="form-input" placeholder="contact@company.com" dir="ltr">
+          </div>
+          <div class="form-group">
+            <label class="form-label">رسالة الدعوة (اختياري)</label>
+            <textarea class="form-textarea" rows="3" placeholder="رسالة مخصصة للدعوة..."></textarea>
+          </div>
+        </div>
+
+        <!-- Employees Invitation Form (hidden by default) -->
+        <div id="employeesInvitationForm" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">الشركة <span class="text-red-500">*</span></label>
+            <select class="form-select">
+              <option value="">اختر الشركة</option>
+              <option>شركة المياه الوطنية</option>
+              <option>أرامكو السعودية</option>
+              <option>STC</option>
+              <option>سابك</option>
+              <option>نيوم</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">طريقة الإرسال</label>
+            <div class="flex gap-3 mt-2">
+              <label class="checkbox-item">
+                <input type="radio" name="inviteMethod" value="single" checked>
+                <span>إرسال فردي</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="radio" name="inviteMethod" value="bulk">
+                <span>استيراد ملف</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group" id="singleInviteField">
+            <label class="form-label">البريد أو رقم الجوال <span class="text-red-500">*</span></label>
+            <input type="text" class="form-input" placeholder="example@company.com أو 05XXXXXXXX" dir="ltr">
+          </div>
+          <div class="form-group" id="bulkInviteField" style="display: none;">
+            <label class="form-label">ملف CSV</label>
+            <div class="upload-area">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <div class="upload-area-text">اضغط لرفع الملف</div>
+              <div class="upload-area-hint">CSV يحتوي على البريد أو رقم الجوال</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="figma-btn figma-btn-outline" onclick="closeModal('invitationModal')">إلغاء</button>
+        <button type="button" class="figma-btn figma-btn-primary" onclick="sendInvitationSubmit()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          إرسال الدعوة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Toggle status
+    function toggleStatus(element) {
+      element.classList.toggle('active');
+      const isActive = element.classList.contains('active');
+      showToast(isActive ? 'تم تفعيل الشركة' : 'تم تعطيل الشركة', isActive ? 'success' : 'warning');
+    }
+
+    // Row actions dropdown
+    function toggleRowActions(btn) {
+      const parent = btn.closest('.row-actions');
+      const wasOpen = parent.classList.contains('open');
+      // Close all open dropdowns first
+      document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) {
+        parent.classList.add('open');
+      }
+    }
+
+    // Toggle status from dropdown
+    function toggleRowStatus(btn, event) {
+      event.stopPropagation();
+      const toggle = btn.querySelector('.status-toggle-sm');
+      if (toggle) {
+        toggle.classList.toggle('active');
+        const isActive = toggle.classList.contains('active');
+        showToast(isActive ? 'تم تفعيل الشركة' : 'تم تعطيل الشركة', isActive ? 'success' : 'warning');
+      }
+    }
+
+    // Close dropdowns on outside click
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.row-actions')) {
+        document.querySelectorAll('.row-actions.open').forEach(el => el.classList.remove('open'));
+      }
+    });
+
+    // ── Filter Panel ──
+    function openFilterPanel() {
+      document.getElementById('filterPanel').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFilterPanel() {
+      document.getElementById('filterPanel').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close filter panel on overlay click
+    document.getElementById('filterPanel').addEventListener('click', function(e) {
+      if (e.target === this) closeFilterPanel();
+    });
+
+    function getActiveFilterCount() {
+      let count = 0;
+      document.querySelectorAll('#filterPanel input[type="checkbox"]:checked').forEach(() => count++);
+      if (document.getElementById('filterAccountManager').value) count++;
+      return count;
+    }
+
+    function updateFilterButton() {
+      const count = getActiveFilterCount();
+      const btn = document.querySelector('.filter-btn');
+      const existing = btn.querySelector('.filter-count');
+      if (count > 0) {
+        if (existing) {
+          existing.textContent = count;
+        } else {
+          const badge = document.createElement('span');
+          badge.className = 'filter-count';
+          badge.textContent = count;
+          btn.appendChild(badge);
+        }
+      } else if (existing) {
+        existing.remove();
+      }
+    }
+
+    function applyFilters() {
+      updateFilterButton();
+      closeFilterPanel();
+      showToast('تم تطبيق الفلاتر', 'success');
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('#filterPanel input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.getElementById('filterAccountManager').value = '';
+      updateFilterButton();
+      showToast('تم مسح جميع الفلاتر', 'info');
+    }
+
+    // Open/Close Modal
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Select invitation type
+    function selectInvitationType(type, btn) {
+      document.querySelectorAll('.invitation-type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      if (type === 'company') {
+        document.getElementById('companyInvitationForm').style.display = 'block';
+        document.getElementById('employeesInvitationForm').style.display = 'none';
+      } else {
+        document.getElementById('companyInvitationForm').style.display = 'none';
+        document.getElementById('employeesInvitationForm').style.display = 'block';
+      }
+    }
+
+    // Open edit company
+    function openEditCompany(id) {
+      window.location = 'add-company.html?edit=' + id;
+    }
+
+    // Send invitation for specific company
+    function sendInvitation(companyId) {
+      openModal('invitationModal');
+      selectInvitationType('employees', document.querySelectorAll('.invitation-type-btn')[1]);
+    }
+
+    // Submit invitation
+    function sendInvitationSubmit() {
+      showToast('تم إرسال الدعوة بنجاح', 'success');
+      closeModal('invitationModal');
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      
+      let icon = '';
+      if (type === 'success') {
+        icon = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+      } else if (type === 'warning') {
+        icon = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>';
+      } else if (type === 'error') {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/>';
+      } else {
+        icon = '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>';
+      }
+      
+      toast.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${icon}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Filter tabs (Figma-style)
+    document.querySelectorAll('.figma-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.figma-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Handle invite method change
+    document.querySelectorAll('input[name="inviteMethod"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        if (this.value === 'single') {
+          document.getElementById('singleInviteField').style.display = 'block';
+          document.getElementById('bulkInviteField').style.display = 'none';
+        } else {
+          document.getElementById('singleInviteField').style.display = 'none';
+          document.getElementById('bulkInviteField').style.display = 'block';
+        }
+      });
+    });
+
+    // Close drawer/modal on overlay click
+    document.querySelectorAll('.drawer-overlay, .modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // ESC key to close modals/drawers
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open, .drawer-overlay.open').forEach(overlay => {
+          overlay.classList.remove('open');
+        });
+        document.body.style.overflow = '';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قائمة الموظفين - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* Filter Tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .filter-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-tab:hover {
+      color: #374151;
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .filter-tab.active {
+      background: white;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .filter-tab .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-right: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #6b7280;
+      border-radius: 10px;
+    }
+    .filter-tab.active .badge-count {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    
+    /* Export Dropdown */
+    .export-dropdown {
+      position: relative;
+    }
+    .export-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      min-width: 150px;
+      z-index: 100;
+      display: none;
+    }
+    .export-dropdown.open .export-menu {
+      display: block;
+    }
+    .export-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .export-menu-item:hover {
+      background: #f3f4f6;
+    }
+    .export-menu-item:first-child {
+      border-radius: 8px 8px 0 0;
+    }
+    .export-menu-item:last-child {
+      border-radius: 0 0 8px 8px;
+    }
+    .export-menu-item svg {
+      width: 16px;
+      height: 16px;
+      color: #6b7280;
+    }
+
+    /* Table Row Clickable */
+    .table tbody tr {
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .table tbody tr:hover {
+      background: #f9fafb;
+    }
+    
+    /* Action Button */
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .action-btn.primary:hover {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    /* Filter Button */
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: white;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      position: relative;
+    }
+    .filter-btn:hover {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+    .filter-btn.has-filters {
+      border-color: #2563eb;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+    .filter-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .filter-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      background: #2563eb;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+    .filter-btn.has-filters .filter-badge {
+      display: inline-flex;
+    }
+
+    /* Employee ID Column */
+    .emp-id {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Filter Drawer Overlay */
+    .filter-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .filter-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Filter Drawer */
+    .filter-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 380px;
+      max-width: 90vw;
+      height: 100vh;
+      background: white;
+      z-index: 201;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .filter-drawer.open {
+      transform: translateX(0);
+    }
+    .filter-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      flex-shrink: 0;
+    }
+    .filter-drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .filter-drawer-close {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-drawer-close:hover {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .filter-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-group-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .filter-group .form-select,
+    .filter-group .form-input {
+      width: 100%;
+    }
+    .filter-range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-range-row .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+    .filter-range-separator {
+      font-size: 13px;
+      color: #9ca3af;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .filter-drawer-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .filter-drawer-footer .btn {
+      flex: 1;
+    }
+
+    /* Active Filters Bar */
+    .active-filters-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: #eff6ff;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .active-filters-bar.show {
+      display: flex;
+    }
+    .active-filters-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1d4ed8;
+      margin-left: 8px;
+    }
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 12px;
+      background: white;
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1e40af;
+    }
+    .active-filter-chip-remove {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: none;
+      background: #dbeafe;
+      color: #1d4ed8;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.2s;
+    }
+    .active-filter-chip-remove:hover {
+      background: #bfdbfe;
+    }
+    .active-filter-chip-remove svg {
+      width: 10px;
+      height: 10px;
+    }
+    .active-filters-clear {
+      font-size: 12px;
+      font-weight: 600;
+      color: #dc2626;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      margin-right: auto;
+      transition: color 0.2s;
+    }
+    .active-filters-clear:hover {
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">قائمة الموظفين</h1>
+            <p class="text-sm text-gray-500 mt-1">إدارة جميع موظفي الشركات المسجلة في النظام</p>
+          </div>
+          <div class="flex gap-3">
+            <div class="export-dropdown" id="exportDropdown">
+              <button class="btn btn-outline" onclick="toggleExportMenu()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                تصدير
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="export-menu">
+                <div class="export-menu-item" onclick="exportData('csv')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  تصدير CSV
+                </div>
+                <div class="export-menu-item" onclick="exportData('excel')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  تصدير Excel
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">125,450</div>
+              <div class="stats-card-label">إجمالي الموظفين</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">98,200</div>
+              <div class="stats-card-label">نشط</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">27,250</div>
+              <div class="stats-card-label">غير نشط</div>
+            </div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">2.5M</div>
+              <div class="stats-card-label">إجمالي النقاط</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employees Table -->
+        <div class="card">
+          <div class="card-header">
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="all">
+                الكل
+                <span class="badge-count latin-nums">125,450</span>
+              </button>
+              <button class="filter-tab" data-filter="active">
+                نشط
+                <span class="badge-count latin-nums">98,200</span>
+              </button>
+              <button class="filter-tab" data-filter="inactive">
+                غير نشط
+                <span class="badge-count latin-nums">27,250</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <button class="filter-btn" id="filterBtn" onclick="openFilterDrawer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                تصفية
+                <span class="filter-badge" id="filterBadge">0</span>
+              </button>
+              <div class="header-search" style="width: 280px;">
+                <input type="text" class="header-search-input" placeholder="بحث بالاسم، البريد، أو رقم الموظف...">
+                <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+            </div>
+          </div>
+          <!-- Active Filters Bar -->
+          <div class="active-filters-bar" id="activeFiltersBar">
+            <span class="active-filters-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: -2px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              الفلاتر النشطة:
+            </span>
+            <!-- Chips will be injected here by JS -->
+            <button class="active-filters-clear" onclick="resetFilters()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: -1px;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              مسح الكل
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>الموظف</th>
+                  <th>رقم الموظف</th>
+                  <th>الشركة</th>
+                  <th>القسم</th>
+                  <th>رقم الجوال</th>
+                  <th>النقاط</th>
+                  <th>تاريخ الانضمام</th>
+                  <th>الحالة</th>
+                  <th style="width: 80px;">عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr onclick="window.location='employee-details.html?id=1'">
+                  <td class="latin-nums text-center">1</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #1e40af;">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أحمد محمد العتيبي</div>
+                        <div class="table-user-email latin-nums">ahmed.m@nwc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-001</span></td>
+                  <td>شركة المياه الوطنية</td>
+                  <td>تقنية المعلومات</td>
+                  <td class="latin-nums" dir="ltr">+966 50 111 2222</td>
+                  <td class="latin-nums">2,500</td>
+                  <td class="latin-nums">15/01/2024</td>
+                  <td><span class="badge badge-success">نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=1" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="window.location='employee-details.html?id=2'">
+                  <td class="latin-nums text-center">2</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #047857;">س</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">سارة خالد المالكي</div>
+                        <div class="table-user-email latin-nums">sara.k@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-002</span></td>
+                  <td>أرامكو السعودية</td>
+                  <td>الموارد البشرية</td>
+                  <td class="latin-nums" dir="ltr">+966 50 333 4444</td>
+                  <td class="latin-nums">5,200</td>
+                  <td class="latin-nums">10/12/2023</td>
+                  <td><span class="badge badge-success">نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=2" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="window.location='employee-details.html?id=3'">
+                  <td class="latin-nums text-center">3</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #7c3aed;">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">محمد علي الغامدي</div>
+                        <div class="table-user-email latin-nums">mohammed.a@stc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-003</span></td>
+                  <td>STC</td>
+                  <td>المبيعات</td>
+                  <td class="latin-nums" dir="ltr">+966 50 555 6666</td>
+                  <td class="latin-nums">1,800</td>
+                  <td class="latin-nums">05/11/2023</td>
+                  <td><span class="badge badge-warning">غير نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=3" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="window.location='employee-details.html?id=4'">
+                  <td class="latin-nums text-center">4</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #dc2626;">ف</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">فاطمة أحمد السعيد</div>
+                        <div class="table-user-email latin-nums">fatima.a@sabic.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-004</span></td>
+                  <td>سابك</td>
+                  <td>المالية</td>
+                  <td class="latin-nums" dir="ltr">+966 50 777 8888</td>
+                  <td class="latin-nums">3,400</td>
+                  <td class="latin-nums">20/10/2023</td>
+                  <td><span class="badge badge-success">نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=4" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="window.location='employee-details.html?id=5'">
+                  <td class="latin-nums text-center">5</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #0891b2;">ع</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">عبدالله محمد القحطاني</div>
+                        <div class="table-user-email latin-nums">abdullah.m@neom.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-005</span></td>
+                  <td>نيوم</td>
+                  <td>الهندسة</td>
+                  <td class="latin-nums" dir="ltr">+966 50 999 0000</td>
+                  <td class="latin-nums">4,100</td>
+                  <td class="latin-nums">01/09/2023</td>
+                  <td><span class="badge badge-success">نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=5" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                <tr onclick="window.location='employee-details.html?id=6'">
+                  <td class="latin-nums text-center">6</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar" style="background: #ea580c;">ن</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">نورة سعد الدوسري</div>
+                        <div class="table-user-email latin-nums">noura.s@nwc.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="emp-id latin-nums">EMP-006</span></td>
+                  <td>شركة المياه الوطنية</td>
+                  <td>خدمة العملاء</td>
+                  <td class="latin-nums" dir="ltr">+966 50 111 3333</td>
+                  <td class="latin-nums">1,200</td>
+                  <td class="latin-nums">15/08/2023</td>
+                  <td><span class="badge badge-warning">غير نشط</span></td>
+                  <td>
+                    <div class="flex items-center gap-1">
+                      <a href="employee-details.html?id=6" class="action-btn primary" title="عرض التفاصيل" onclick="event.stopPropagation()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="card-footer">
+            <div class="pagination" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6b7280;">
+                <span>عرض</span>
+                <select class="form-select" style="padding: 6px 10px; width: auto;">
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <span>عنصر</span>
+              </div>
+              <span style="font-size: 14px; color: #6b7280;">
+                <span class="latin-nums">1-10</span> من <span class="latin-nums">125,450</span>
+              </span>
+              <div class="pagination-pages">
+                <button class="pagination-btn" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <span style="padding: 0 8px; color: #9ca3af;">...</span>
+                <button class="pagination-btn latin-nums">12,545</button>
+                <button class="pagination-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Filter Drawer Overlay -->
+  <div class="filter-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+
+  <!-- Filter Drawer -->
+  <div class="filter-drawer" id="filterDrawer">
+    <div class="filter-drawer-header">
+      <h3 class="filter-drawer-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: -4px; margin-left: 8px;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        تصفية متقدمة
+      </h3>
+      <button class="filter-drawer-close" onclick="closeFilterDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="filter-drawer-body">
+      <div class="filter-group">
+        <label class="filter-group-label">الحالة</label>
+        <select class="form-select" id="filterStatus">
+          <option value="">جميع الحالات</option>
+          <option value="active">نشط</option>
+          <option value="inactive">غير نشط</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-group-label">الشركة</label>
+        <select class="form-select" id="filterCompany">
+          <option value="">جميع الشركات</option>
+          <option value="nwc">شركة المياه الوطنية</option>
+          <option value="aramco">أرامكو السعودية</option>
+          <option value="stc">STC</option>
+          <option value="sabic">سابك</option>
+          <option value="neom">نيوم</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-group-label">القسم</label>
+        <select class="form-select" id="filterDepartment">
+          <option value="">جميع الأقسام</option>
+          <option value="it">تقنية المعلومات</option>
+          <option value="hr">الموارد البشرية</option>
+          <option value="sales">المبيعات</option>
+          <option value="finance">المالية</option>
+          <option value="engineering">الهندسة</option>
+          <option value="cs">خدمة العملاء</option>
+          <option value="operations">العمليات والصيانة</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-group-label">تاريخ الانضمام</label>
+        <div class="filter-range-row">
+          <input type="date" class="form-input" id="filterDateFrom">
+          <span class="filter-range-separator">إلى</span>
+          <input type="date" class="form-input" id="filterDateTo">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="filter-group-label">رصيد النقاط</label>
+        <div class="filter-range-row">
+          <input type="number" class="form-input latin-nums" id="filterPointsFrom" placeholder="من" style="text-align: center;">
+          <span class="filter-range-separator">إلى</span>
+          <input type="number" class="form-input latin-nums" id="filterPointsTo" placeholder="إلى" style="text-align: center;">
+        </div>
+      </div>
+    </div>
+    <div class="filter-drawer-footer">
+      <button class="btn btn-primary" onclick="applyFilters()" style="flex: 1;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        تطبيق
+      </button>
+      <button class="btn btn-outline" onclick="resetFilters()" style="flex: 1;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        إعادة تعيين
+      </button>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Export dropdown
+    function toggleExportMenu() {
+      document.getElementById('exportDropdown').classList.toggle('open');
+    }
+
+    function exportData(format) {
+      showToast(`جاري تصدير البيانات بصيغة ${format.toUpperCase()}...`, 'success');
+      document.getElementById('exportDropdown').classList.remove('open');
+    }
+
+    // Close dropdown on click outside
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('exportDropdown');
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+
+    // ── Filter Drawer ──
+    function openFilterDrawer() {
+      document.getElementById('filterDrawer').classList.add('open');
+      document.getElementById('filterOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFilterDrawer() {
+      document.getElementById('filterDrawer').classList.remove('open');
+      document.getElementById('filterOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Filter labels map
+    const filterLabels = {
+      filterStatus: { label: 'الحالة', values: { active: 'نشط', inactive: 'غير نشط' }},
+      filterCompany: { label: 'الشركة', values: { nwc: 'شركة المياه الوطنية', aramco: 'أرامكو السعودية', stc: 'STC', sabic: 'سابك', neom: 'نيوم' }},
+      filterDepartment: { label: 'القسم', values: { it: 'تقنية المعلومات', hr: 'الموارد البشرية', sales: 'المبيعات', finance: 'المالية', engineering: 'الهندسة', cs: 'خدمة العملاء', operations: 'العمليات والصيانة' }},
+    };
+
+    function applyFilters() {
+      const activeFilters = [];
+
+      // Collect select filters
+      ['filterStatus', 'filterCompany', 'filterDepartment'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el.value) {
+          const meta = filterLabels[id];
+          activeFilters.push({
+            id: id,
+            label: meta.label,
+            value: meta.values[el.value] || el.value,
+          });
+        }
+      });
+
+      // Date range
+      const dateFrom = document.getElementById('filterDateFrom').value;
+      const dateTo = document.getElementById('filterDateTo').value;
+      if (dateFrom || dateTo) {
+        let dateStr = '';
+        if (dateFrom && dateTo) dateStr = `${dateFrom} → ${dateTo}`;
+        else if (dateFrom) dateStr = `من ${dateFrom}`;
+        else dateStr = `إلى ${dateTo}`;
+        activeFilters.push({ id: 'filterDate', label: 'تاريخ الانضمام', value: dateStr });
+      }
+
+      // Points range
+      const pointsFrom = document.getElementById('filterPointsFrom').value;
+      const pointsTo = document.getElementById('filterPointsTo').value;
+      if (pointsFrom || pointsTo) {
+        let pointsStr = '';
+        if (pointsFrom && pointsTo) pointsStr = `${Number(pointsFrom).toLocaleString()} → ${Number(pointsTo).toLocaleString()}`;
+        else if (pointsFrom) pointsStr = `من ${Number(pointsFrom).toLocaleString()}`;
+        else pointsStr = `إلى ${Number(pointsTo).toLocaleString()}`;
+        activeFilters.push({ id: 'filterPoints', label: 'النقاط', value: pointsStr });
+      }
+
+      // Update filter button badge
+      const filterBtn = document.getElementById('filterBtn');
+      const filterBadge = document.getElementById('filterBadge');
+      if (activeFilters.length > 0) {
+        filterBtn.classList.add('has-filters');
+        filterBadge.textContent = activeFilters.length;
+      } else {
+        filterBtn.classList.remove('has-filters');
+      }
+
+      // Update active filters bar
+      renderActiveFilters(activeFilters);
+
+      closeFilterDrawer();
+
+      if (activeFilters.length > 0) {
+        showToast(`تم تطبيق ${activeFilters.length} فلتر`, 'success');
+      }
+    }
+
+    function renderActiveFilters(filters) {
+      const bar = document.getElementById('activeFiltersBar');
+      // Remove old chips
+      bar.querySelectorAll('.active-filter-chip').forEach(c => c.remove());
+
+      if (filters.length === 0) {
+        bar.classList.remove('show');
+        return;
+      }
+
+      bar.classList.add('show');
+      const clearBtn = bar.querySelector('.active-filters-clear');
+
+      filters.forEach(f => {
+        const chip = document.createElement('span');
+        chip.className = 'active-filter-chip';
+        chip.setAttribute('data-filter-id', f.id);
+        chip.innerHTML = `
+          ${f.label}: ${f.value}
+          <button class="active-filter-chip-remove" onclick="removeFilter('${f.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        `;
+        bar.insertBefore(chip, clearBtn);
+      });
+    }
+
+    function removeFilter(filterId) {
+      if (filterId === 'filterDate') {
+        document.getElementById('filterDateFrom').value = '';
+        document.getElementById('filterDateTo').value = '';
+      } else if (filterId === 'filterPoints') {
+        document.getElementById('filterPointsFrom').value = '';
+        document.getElementById('filterPointsTo').value = '';
+      } else {
+        document.getElementById(filterId).value = '';
+      }
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('filterCompany').value = '';
+      document.getElementById('filterDepartment').value = '';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      document.getElementById('filterPointsFrom').value = '';
+      document.getElementById('filterPointsTo').value = '';
+
+      document.getElementById('filterBtn').classList.remove('has-filters');
+      document.getElementById('activeFiltersBar').classList.remove('show');
+      document.getElementById('activeFiltersBar').querySelectorAll('.active-filter-chip').forEach(c => c.remove());
+
+      closeFilterDrawer();
+      showToast('تم إعادة تعيين جميع الفلاتر', 'info');
+    }
+
+    // ESC to close filter drawer
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeFilterDrawer();
+      }
+    });
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;left:24px;padding:14px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:10px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;font-size:14px;font-family:Cairo,sans-serif;';
+      if (type === 'success') toast.style.background = '#22c55e';
+      if (type === 'error') toast.style.background = '#ef4444';
+      if (type === 'warning') toast.style.background = '#f59e0b';
+      toast.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          ${type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' : 
+            '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'}
+        </svg>
+        <span>${message}</span>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

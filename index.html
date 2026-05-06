@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="public/css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header"></header>
+
+      <!-- Page Content -->
+      <div class="page-content">
+        <!-- Page Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">الرئيسية</h1>
+            <p class="text-sm text-gray-500 mt-1">نظرة عامة على أداء النظام</p>
+          </div>
+          <div class="flex gap-3">
+            <button class="btn btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" x2="12" y1="3" y2="15"/>
+              </svg>
+              تصدير
+            </button>
+            <button class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+              </svg>
+              إضافة عميل
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="stats-card">
+            <div class="stats-card-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">311,280</div>
+              <div class="stats-card-label">إجمالي العملاء</div>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">5,000</div>
+              <div class="stats-card-label">برامج النقاط</div>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-icon purple">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/>
+                <path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">1,250</div>
+              <div class="stats-card-label">العروض الفعالة</div>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-icon orange">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/>
+                <path d="m19 9-5 5-4-4-3 3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="stats-card-value latin-nums">293</div>
+              <div class="stats-card-label">طلبات جديدة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <!-- Revenue Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">إجمالي الإيرادات</h3>
+              <select class="form-select" style="width: auto;">
+                <option>آخر 7 أيام</option>
+                <option>آخر 30 يوم</option>
+                <option>آخر 90 يوم</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <canvas id="revenueChart" height="250"></canvas>
+            </div>
+          </div>
+
+          <!-- Points Chart -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">توزيع النقاط</h3>
+              <select class="form-select" style="width: auto;">
+                <option>هذا الشهر</option>
+                <option>الشهر الماضي</option>
+              </select>
+            </div>
+            <div class="card-body">
+              <canvas id="pointsChart" height="250"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Customers Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">أحدث العملاء</h3>
+            <a href="customers/programs.html" class="btn btn-ghost btn-sm">
+              عرض الكل
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </a>
+          </div>
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>الرقم</th>
+                  <th>اسم العميل</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>رقم الجوال</th>
+                  <th>الرصيد</th>
+                  <th>الحالة</th>
+                  <th>عمليات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="latin-nums">001</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">م</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">شركة المياه الوطنية</div>
+                        <div class="table-user-email latin-nums">NWC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">info@nwc.com.sa</td>
+                  <td class="latin-nums" dir="ltr">+966 50 123 4567</td>
+                  <td><span class="latin-nums">50,000</span> نقطة</td>
+                  <td><span class="badge badge-success">فعال</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="19" cy="12" r="1"/>
+                          <circle cx="5" cy="12" r="1"/>
+                        </svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">عرض التفاصيل</button>
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item danger">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">002</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">ش</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">شركة الكهرباء السعودية</div>
+                        <div class="table-user-email latin-nums">SEC</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">contact@se.com.sa</td>
+                  <td class="latin-nums" dir="ltr">+966 50 234 5678</td>
+                  <td><span class="latin-nums">75,000</span> نقطة</td>
+                  <td><span class="badge badge-success">فعال</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="19" cy="12" r="1"/>
+                          <circle cx="5" cy="12" r="1"/>
+                        </svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">عرض التفاصيل</button>
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item danger">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="latin-nums">003</td>
+                  <td>
+                    <div class="table-user">
+                      <div class="table-user-avatar">أ</div>
+                      <div class="table-user-info">
+                        <div class="table-user-name">أرامكو السعودية</div>
+                        <div class="table-user-email latin-nums">Aramco</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="latin-nums">hr@aramco.com</td>
+                  <td class="latin-nums" dir="ltr">+966 50 345 6789</td>
+                  <td><span class="latin-nums">120,000</span> نقطة</td>
+                  <td><span class="badge badge-success">فعال</span></td>
+                  <td>
+                    <div class="dropdown">
+                      <button class="btn btn-ghost btn-icon sm dropdown-trigger">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="1"/>
+                          <circle cx="19" cy="12" r="1"/>
+                          <circle cx="5" cy="12" r="1"/>
+                        </svg>
+                      </button>
+                      <div class="dropdown-menu">
+                        <button class="dropdown-item">عرض التفاصيل</button>
+                        <button class="dropdown-item">تعديل</button>
+                        <button class="dropdown-item danger">حذف</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Shared Components (Sidebar + Header) -->
+  <script src="public/js/shared.js"></script>
+  
+  <!-- Dashboard Charts -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const revenueCtx = document.getElementById('revenueChart');
+      if (revenueCtx) {
+        new Chart(revenueCtx, {
+          type: 'bar',
+          data: {
+            labels: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+            datasets: [{
+              label: 'الإيرادات',
+              data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+              backgroundColor: '#22C55E',
+              borderRadius: 8,
+              barThickness: 24
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#F3F4F6' }, ticks: { font: { family: 'Cairo' } } },
+              x: { grid: { display: false }, ticks: { font: { family: 'Cairo' } } }
+            }
+          }
+        });
+      }
+
+      const pointsCtx = document.getElementById('pointsChart');
+      if (pointsCtx) {
+        new Chart(pointsCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['نقاط ممنوحة', 'نقاط مستخدمة', 'نقاط منتهية'],
+            datasets: [{
+              data: [45, 35, 20],
+              backgroundColor: ['#22C55E', '#3B82F6', '#F59E0B'],
+              borderWidth: 0,
+              cutout: '70%'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { font: { family: 'Cairo', size: 12 }, padding: 20, usePointStyle: true }
+              }
+            }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

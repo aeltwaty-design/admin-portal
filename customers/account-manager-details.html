@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل مدير الحساب - ولاء بلس</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    /* ── Figma Design Tokens ── */
+    :root {
+      --font-family: 'FF Shamel Unique', sans-serif;
+      --figma-border-subtle: #f1f3f9;
+      --figma-text-primary: #282b35;
+      --figma-text-secondary: #40444c;
+      --figma-bg-purple: #eeedf7;
+      --figma-bg-yellow: #fff9eb;
+      --figma-bg-teal: #e6faf7;
+      --figma-bg-blue: #e7f6f8;
+      --figma-accent: #00ce8b;
+    }
+
+    /* ── Input focus override (selection color #00CE8B) ── */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #00CE8B !important;
+      box-shadow: 0 0 0 3px rgba(0, 206, 139, 0.1) !important;
+      outline: none !important;
+    }
+    /* ── Figma CTAs ── */
+    .figma-cta-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .figma-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+      border: none;
+    }
+    .figma-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .figma-btn-primary {
+      background: var(--figma-accent);
+      color: white;
+    }
+    .figma-btn-primary:hover {
+      background: #00b87a;
+    }
+    .figma-btn-outline {
+      background: white;
+      color: #111317;
+      border: 1px solid #e2e6ee;
+    }
+    .figma-btn-outline:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+    }
+
+    /* ── Modal/Drawer footer btn → figma-btn style ── */
+    .modal-footer .btn,
+    .drawer-footer .btn,
+    .modal-actions .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .modal-footer .btn-primary,
+    .drawer-footer .btn-primary,
+    .modal-actions .btn-primary {
+      background: #00CE8B !important;
+      color: white !important;
+      border: none !important;
+    }
+    .modal-footer .btn-primary:hover,
+    .drawer-footer .btn-primary:hover,
+    .modal-actions .btn-primary:hover {
+      background: #00b87a !important;
+    }
+    .modal-footer .btn-outline,
+    .drawer-footer .btn-outline,
+    .modal-actions .btn-outline {
+      background: white !important;
+      color: #111317 !important;
+      border: 1px solid #e2e6ee !important;
+    }
+    .modal-footer .btn-outline:hover,
+    .drawer-footer .btn-outline:hover,
+    .modal-actions .btn-outline:hover {
+      background: #fafbfc !important;
+      border-color: #d1d5db !important;
+    }
+
+    .figma-btn-danger {
+      background: white;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+    .figma-btn-danger:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+    .figma-btn-warning {
+      background: white;
+      color: #d97706;
+      border: 1px solid #fde68a;
+    }
+    .figma-btn-warning:hover {
+      background: #fffbeb;
+      border-color: #d97706;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Manager Header */
+    .manager-header {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .manager-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .manager-profile {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .manager-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00CE8B 0%, #00a86f 100%);
+      color: white;
+    }
+    .manager-info h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .manager-info .manager-role {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .manager-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 4px;
+    }
+    .manager-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .manager-meta-item svg {
+      color: #9ca3af;
+    }
+    .manager-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .manager-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-top: 24px;
+      margin-top: 24px;
+      border-top: 1px solid var(--figma-border-subtle);
+    }
+    .manager-stat {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 16px;
+    }
+    .manager-stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .manager-stat-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* Companies Section */
+    .companies-section {
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .companies-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+    }
+    .companies-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .companies-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Company Card Row */
+    .company-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--figma-border-subtle);
+      transition: background 0.15s;
+    }
+    .company-row:last-child {
+      border-bottom: none;
+    }
+    .company-row:hover {
+      background: #f9fafb;
+    }
+    .company-row-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .company-row-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .company-row-details h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+    .company-row-details span {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .company-row-stats {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .company-row-stat {
+      text-align: center;
+    }
+    .company-row-stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .company-row-stat-label {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    /* Delete Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      transform: scale(0.95) translateY(10px);
+      transition: all 0.2s;
+    }
+    .modal-overlay.open .modal {
+      transform: scale(1) translateY(0);
+    }
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .modal-icon.danger {
+      background: #fee2e2;
+      color: #ef4444;
+    }
+    .modal h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    /* Assign Company Drawer */
+    .searchable-select {
+      position: relative;
+    }
+    .select-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid var(--figma-border-subtle);
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 60;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .select-dropdown.hidden { display: none; }
+    .select-option {
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .select-option:hover { background: #f3f4f6; }
+    .select-option.selected { background: #cef5e6; color: #00a86f; }
+    .select-option.hidden { display: none; }
+    .select-option-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="account-managers.html" class="text-gray-500 hover:text-gray-700" style="text-decoration: none;">مديري حسابات العملاء</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900" id="breadcrumbName">تفاصيل مدير الحساب</span>
+        </div>
+
+        <!-- Manager Header -->
+        <div class="manager-header">
+          <div class="manager-header-top">
+            <div class="manager-profile">
+              <div class="manager-avatar" id="managerAvatar">ع</div>
+              <div class="manager-info">
+                <h1 id="managerName">عبدالله محمد</h1>
+                <div class="manager-role">مدير حسابات أول</div>
+                <div class="manager-meta">
+                  <div class="manager-meta-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span class="latin-nums" dir="ltr" id="managerEmail">abdullah@walaplus.com</span>
+                  </div>
+                  <div class="manager-meta-item">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span class="latin-nums" dir="ltr" id="managerPhone">+966 50 111 2222</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="manager-actions figma-cta-group">
+              <button class="figma-btn figma-btn-danger" onclick="openDeleteModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+                </svg>
+                حذف
+              </button>
+              <button class="figma-btn figma-btn-outline" onclick="openEditDrawer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+                </svg>
+                تعديل
+              </button>
+            </div>
+          </div>
+          <div class="manager-stats">
+            <div class="manager-stat">
+              <div class="manager-stat-value latin-nums" id="statCompanies">32</div>
+              <div class="manager-stat-label">شركة مُعيّنة</div>
+            </div>
+            <div class="manager-stat">
+              <div class="manager-stat-value latin-nums">15,200</div>
+              <div class="manager-stat-label">إجمالي الموظفين</div>
+            </div>
+            <div class="manager-stat">
+              <div class="manager-stat-value latin-nums">850,000</div>
+              <div class="manager-stat-label">إجمالي النقاط المُدارة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned Companies -->
+        <div class="companies-section">
+          <div class="companies-header">
+            <h2>الشركات المُعيّنة <span class="text-gray-400 text-sm font-normal latin-nums" id="companiesCount">(32)</span></h2>
+            <div class="companies-header-actions">
+              <div class="header-search" style="width: 220px;">
+                <input type="text" class="header-search-input" placeholder="بحث عن شركة..." oninput="filterAssignedCompanies(this.value)">
+                <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/></svg>
+              </div>
+              <button class="figma-btn figma-btn-primary" onclick="openAssignDrawer()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                تعيين شركة
+              </button>
+            </div>
+          </div>
+          <div id="companiesList">
+            <div class="company-row" data-company-id="1">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #1e40af, #3b82f6);">م</div>
+                <div class="company-row-details">
+                  <h4>شركة المياه الوطنية</h4>
+                  <span class="latin-nums">NWC - 1,250 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">1,250</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">50,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'شركة المياه الوطنية')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="company-row" data-company-id="2">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #7e22ce, #a855f7);">ا</div>
+                <div class="company-row-details">
+                  <h4>أرامكو السعودية</h4>
+                  <span class="latin-nums">ARAMCO - 3,500 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">3,500</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">120,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'أرامكو السعودية')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="company-row" data-company-id="3">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #0369a1, #0ea5e9);">ك</div>
+                <div class="company-row-details">
+                  <h4>شركة الكهرباء</h4>
+                  <span class="latin-nums">SEC - 2,100 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">2,100</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">80,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'شركة الكهرباء')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="company-row" data-company-id="4">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #9333ea, #c084fc);">S</div>
+                <div class="company-row-details">
+                  <h4>STC</h4>
+                  <span class="latin-nums">STC - 4,200 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">4,200</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">200,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'STC')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="company-row" data-company-id="5">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #00854f, #00CE8B);">ر</div>
+                <div class="company-row-details">
+                  <h4>بنك الراجحي</h4>
+                  <span class="latin-nums">Rajhi - 1,800 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">1,800</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">90,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'بنك الراجحي')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="company-row" data-company-id="6">
+              <div class="company-row-info">
+                <div class="company-row-logo" style="background: linear-gradient(135deg, #b45309, #f59e0b);">س</div>
+                <div class="company-row-details">
+                  <h4>شركة سابك</h4>
+                  <span class="latin-nums">SABIC - 2,350 موظف</span>
+                </div>
+              </div>
+              <div class="company-row-stats">
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">2,350</div>
+                  <div class="company-row-stat-label">موظف</div>
+                </div>
+                <div class="company-row-stat">
+                  <div class="company-row-stat-value latin-nums">110,000</div>
+                  <div class="company-row-stat-label">نقطة</div>
+                </div>
+                <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, 'شركة سابك')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal-icon danger">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+        </svg>
+      </div>
+      <h3>حذف مدير الحساب</h3>
+      <p>هل أنت متأكد من حذف مدير الحساب "<span id="deleteModalName">عبدالله محمد</span>"؟ سيتم إلغاء تعيين جميع الشركات المرتبطة. لا يمكن التراجع عن هذا الإجراء.</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeDeleteModal()">إلغاء</button>
+        <button class="btn" style="background: #ef4444; color: white;" onclick="confirmDelete()">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Manager Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer" id="editDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">تعديل مدير الحساب</h3>
+      <button class="drawer-close" onclick="closeEditDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <form id="editManagerForm">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل <span class="text-red-500">*</span></label>
+          <input type="text" class="form-input" id="editName" placeholder="أدخل الاسم الكامل" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني <span class="text-red-500">*</span></label>
+          <input type="email" class="form-input" id="editEmail" placeholder="example@walaplus.com" dir="ltr" required>
+          <span class="text-xs text-red-500 hidden" id="editEmailError">صيغة البريد الإلكتروني غير صحيحة</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال <span class="text-red-500">*</span></label>
+          <input type="tel" class="form-input latin-nums" id="editPhone" placeholder="05XXXXXXXX" dir="ltr" required>
+          <span class="text-xs text-red-500 hidden" id="editPhoneError">رقم الجوال غير صحيح</span>
+        </div>
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-primary w-full" onclick="submitEditForm()">تحديث</button>
+      <button class="btn btn-outline w-full" onclick="closeEditDrawer()">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Assign Company Drawer -->
+  <div class="drawer" id="assignDrawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">تعيين شركة</h3>
+      <button class="drawer-close" onclick="closeAssignDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">اختر شركة لتعيينها</label>
+        <div class="searchable-select" id="assignCompanyWrapper">
+          <input type="text" class="form-input" id="assignCompanySearch" placeholder="ابحث عن شركة..." oninput="filterAvailableCompanies(this.value)" onfocus="showAssignDropdown()" autocomplete="off">
+          <div class="select-dropdown hidden" id="assignCompanyDropdown">
+            <div class="select-option" data-value="7" onclick="selectAssignCompany(this)">
+              <div class="select-option-logo" style="background: linear-gradient(135deg, #0f766e, #14b8a6);">ت</div>
+              <span>شركة الاتصالات المتكاملة</span>
+            </div>
+            <div class="select-option" data-value="8" onclick="selectAssignCompany(this)">
+              <div class="select-option-logo" style="background: linear-gradient(135deg, #1e3a5f, #3b82f6);">أ</div>
+              <span>البنك الأهلي</span>
+            </div>
+            <div class="select-option" data-value="9" onclick="selectAssignCompany(this)">
+              <div class="select-option-logo" style="background: linear-gradient(135deg, #831843, #ec4899);">ز</div>
+              <span>شركة زين</span>
+            </div>
+            <div class="select-option" data-value="10" onclick="selectAssignCompany(this)">
+              <div class="select-option-logo" style="background: linear-gradient(135deg, #065f46, #00CE8B);">م</div>
+              <span>شركة معادن</span>
+            </div>
+            <div class="select-option" data-value="11" onclick="selectAssignCompany(this)">
+              <div class="select-option-logo" style="background: linear-gradient(135deg, #92400e, #f59e0b);">ن</div>
+              <span>شركة نادك</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="selectedCompanyPreview" class="hidden" style="margin-top: 16px;">
+        <label class="form-label" style="margin-bottom: 8px;">الشركة المختارة</label>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #e6faf5; border: 1px solid #b3f0db; border-radius: 12px;">
+          <div id="previewLogo" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white;"></div>
+          <div style="flex: 1;">
+            <div id="previewName" style="font-size: 14px; font-weight: 600; color: #111827;"></div>
+          </div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00CE8B" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-primary w-full" id="assignSubmitBtn" onclick="submitAssignCompany()" disabled>تعيين</button>
+      <button class="btn btn-outline w-full" onclick="closeAssignDrawer()">إلغاء</button>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Manager data (simulated)
+    const managerData = {
+      id: '1',
+      name: 'عبدالله محمد',
+      email: 'abdullah@walaplus.com',
+      phone: '+966501112222',
+      phoneFormatted: '+966 50 111 2222',
+      role: 'مدير حسابات أول',
+      avatar: 'ع'
+    };
+
+    // Toast
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#00CE8B';
+      if (type === 'error') toast.style.background = '#ef4444';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => { toast.style.transform = 'translateY(100px)'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // Validation
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function validatePhone(phone) {
+      return /^(05\d{8}|5\d{8}|\+9665\d{8})$/.test(phone.replace(/\s/g, ''));
+    }
+
+    // --- Delete Modal ---
+    function openDeleteModal() {
+      document.getElementById('deleteModalName').textContent = managerData.name;
+      document.getElementById('deleteModal').classList.add('open');
+    }
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('open');
+    }
+    function confirmDelete() {
+      closeDeleteModal();
+      showToast('تم حذف مدير الحساب بنجاح', 'success');
+      setTimeout(() => { window.location.href = 'account-managers.html'; }, 1000);
+    }
+
+    // --- Edit Drawer ---
+    function openEditDrawer() {
+      document.getElementById('editName').value = managerData.name;
+      document.getElementById('editEmail').value = managerData.email;
+      document.getElementById('editPhone').value = managerData.phone;
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('editDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeEditDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('editDrawer').classList.remove('open');
+      document.getElementById('assignDrawer').classList.remove('open');
+      document.body.style.overflow = '';
+      document.getElementById('editEmailError').classList.add('hidden');
+      document.getElementById('editPhoneError').classList.add('hidden');
+    }
+    function submitEditForm() {
+      const name = document.getElementById('editName').value.trim();
+      const email = document.getElementById('editEmail').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      let isValid = true;
+
+      if (!name) { showToast('يجب إدخال الاسم الكامل', 'error'); isValid = false; }
+      if (!email || !validateEmail(email)) {
+        document.getElementById('editEmailError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('editEmailError').classList.add('hidden');
+      }
+      if (!phone || !validatePhone(phone)) {
+        document.getElementById('editPhoneError').classList.remove('hidden');
+        isValid = false;
+      } else {
+        document.getElementById('editPhoneError').classList.add('hidden');
+      }
+
+      if (isValid) {
+        managerData.name = name;
+        managerData.email = email;
+        managerData.phone = phone;
+        document.getElementById('managerName').textContent = name;
+        document.getElementById('managerEmail').textContent = email;
+        document.getElementById('managerPhone').textContent = phone;
+        document.getElementById('breadcrumbName').textContent = name;
+        document.getElementById('managerAvatar').textContent = name.charAt(0);
+        closeEditDrawer();
+        showToast('تم تحديث بيانات مدير الحساب بنجاح', 'success');
+      }
+    }
+
+    // --- Assign Company Drawer ---
+    let selectedAssignCompany = null;
+
+    function openAssignDrawer() {
+      selectedAssignCompany = null;
+      document.getElementById('assignCompanySearch').value = '';
+      document.getElementById('selectedCompanyPreview').classList.add('hidden');
+      document.getElementById('assignSubmitBtn').disabled = true;
+      document.querySelectorAll('#assignCompanyDropdown .select-option').forEach(opt => {
+        opt.classList.remove('selected', 'hidden');
+      });
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('assignDrawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAssignDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('editDrawer').classList.remove('open');
+      document.getElementById('assignDrawer').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function showAssignDropdown() {
+      document.getElementById('assignCompanyDropdown').classList.remove('hidden');
+    }
+    function filterAvailableCompanies(term) {
+      const options = document.querySelectorAll('#assignCompanyDropdown .select-option');
+      const search = term.toLowerCase();
+      options.forEach(opt => {
+        const text = opt.textContent.toLowerCase();
+        opt.classList.toggle('hidden', !text.includes(search));
+      });
+      document.getElementById('assignCompanyDropdown').classList.remove('hidden');
+    }
+    function selectAssignCompany(el) {
+      selectedAssignCompany = {
+        id: el.dataset.value,
+        name: el.querySelector('span').textContent,
+        logoEl: el.querySelector('.select-option-logo')
+      };
+      document.querySelectorAll('#assignCompanyDropdown .select-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('assignCompanySearch').value = selectedAssignCompany.name;
+      document.getElementById('assignCompanyDropdown').classList.add('hidden');
+
+      const preview = document.getElementById('selectedCompanyPreview');
+      preview.classList.remove('hidden');
+      document.getElementById('previewName').textContent = selectedAssignCompany.name;
+      const previewLogo = document.getElementById('previewLogo');
+      previewLogo.style.background = selectedAssignCompany.logoEl.style.background;
+      previewLogo.textContent = selectedAssignCompany.logoEl.textContent;
+      document.getElementById('assignSubmitBtn').disabled = false;
+    }
+    function submitAssignCompany() {
+      if (!selectedAssignCompany) return;
+
+      const colors = [
+        'linear-gradient(135deg, #0f766e, #14b8a6)',
+        'linear-gradient(135deg, #1e3a5f, #3b82f6)',
+        'linear-gradient(135deg, #831843, #ec4899)',
+        'linear-gradient(135deg, #065f46, #00CE8B)',
+        'linear-gradient(135deg, #92400e, #f59e0b)'
+      ];
+      const logo = selectedAssignCompany.logoEl;
+      const newRow = document.createElement('div');
+      newRow.className = 'company-row';
+      newRow.dataset.companyId = selectedAssignCompany.id;
+      const companyName = selectedAssignCompany.name;
+      newRow.innerHTML = `
+        <div class="company-row-info">
+          <div class="company-row-logo" style="background: ${logo.style.background};">${logo.textContent}</div>
+          <div class="company-row-details">
+            <h4>${companyName}</h4>
+            <span class="latin-nums">0 موظف</span>
+          </div>
+        </div>
+        <div class="company-row-stats">
+          <div class="company-row-stat">
+            <div class="company-row-stat-value latin-nums">0</div>
+            <div class="company-row-stat-label">موظف</div>
+          </div>
+          <div class="company-row-stat">
+            <div class="company-row-stat-value latin-nums">0</div>
+            <div class="company-row-stat-label">نقطة</div>
+          </div>
+          <button class="btn btn-ghost btn-icon sm" style="color: #ef4444;" title="إزالة الشركة" onclick="removeCompany(this, '${companyName}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      `;
+      document.getElementById('companiesList').appendChild(newRow);
+
+      // Remove from available list
+      const option = document.querySelector(`#assignCompanyDropdown .select-option[data-value="${selectedAssignCompany.id}"]`);
+      if (option) option.remove();
+
+      updateCompaniesCount();
+      closeAssignDrawer();
+      showToast(`تم تعيين "${companyName}" بنجاح`, 'success');
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', function(e) {
+      const wrapper = document.getElementById('assignCompanyWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById('assignCompanyDropdown').classList.add('hidden');
+      }
+    });
+
+    // Close drawers when clicking backdrop
+    document.getElementById('drawerBackdrop').addEventListener('click', function() {
+      closeEditDrawer();
+      closeAssignDrawer();
+    });
+
+    // --- Remove Company ---
+    function removeCompany(btn, companyName) {
+      if (confirm(`هل أنت متأكد من إزالة "${companyName}" من هذا المدير؟`)) {
+        const row = btn.closest('.company-row');
+        row.style.opacity = '0';
+        row.style.transform = 'translateX(20px)';
+        row.style.transition = 'all 0.3s';
+        setTimeout(() => {
+          row.remove();
+          updateCompaniesCount();
+          showToast(`تم إزالة "${companyName}" بنجاح`, 'success');
+        }, 300);
+      }
+    }
+
+    // --- Filter Assigned Companies ---
+    function filterAssignedCompanies(term) {
+      const rows = document.querySelectorAll('#companiesList .company-row');
+      const search = term.toLowerCase();
+      rows.forEach(row => {
+        const name = row.querySelector('.company-row-details h4').textContent.toLowerCase();
+        row.style.display = name.includes(search) ? '' : 'none';
+      });
+    }
+
+    // --- Update Companies Count ---
+    function updateCompaniesCount() {
+      const count = document.querySelectorAll('#companiesList .company-row').length;
+      document.getElementById('companiesCount').textContent = `(${count})`;
+      document.getElementById('statCompanies').textContent = count;
+    }
+  </script>
+</body>
+</html>

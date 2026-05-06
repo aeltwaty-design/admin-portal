@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الموظف - WalaPlus Admin</title>
+  <link rel="icon" type="image/png" href="../public/assets/WalaPlus.png">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../public/css/styles.css">
+  <style>
+    .employee-header {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .employee-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .employee-profile {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .employee-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+    }
+    .employee-info h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .employee-info .employee-id {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .employee-company-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #3b82f6;
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .employee-company-link:hover {
+      color: #1d4ed8;
+    }
+    .employee-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid #f3f4f6;
+    }
+    .employee-stat {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 12px;
+    }
+    .employee-stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .employee-stat-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .section-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+    .section-card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .section-card-body {
+      padding: 24px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .info-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .info-value {
+      font-size: 15px;
+      font-weight: 500;
+      color: #111827;
+    }
+    .family-member {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .family-member:last-child {
+      margin-bottom: 0;
+    }
+    .family-member-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .family-member-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .status-toggle {
+      width: 44px;
+      height: 24px;
+      background: #d1d5db;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .status-toggle.active {
+      background: #22c55e;
+    }
+    .status-toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .status-toggle.active::after {
+      transform: translateX(-20px);
+    }
+    .activity-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-overlay .modal {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: scale(0.95);
+      transition: all 0.2s;
+    }
+    .modal-overlay.open .modal {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer-overlay .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      transform: translateX(100%);
+      transition: transform 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-overlay.open .drawer {
+      transform: translateX(0);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .drawer-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+    }
+    /* Profile Switcher Styles */
+    .profile-switcher {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .profile-switcher-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+    .profile-switcher-list {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .profile-switcher-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px 8px 12px;
+      background: #f9fafb;
+      border: 2px solid transparent;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .profile-switcher-item:hover {
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+    }
+    .profile-switcher-item.active {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      border-color: #22c55e;
+    }
+    .profile-switcher-item .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      color: white;
+      flex-shrink: 0;
+    }
+    .profile-switcher-item .info {
+      display: flex;
+      flex-direction: column;
+    }
+    .profile-switcher-item .info .name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      line-height: 1.2;
+    }
+    .profile-switcher-item .info .role {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .profile-switcher-item.active .info .name {
+      color: #15803d;
+    }
+    .profile-switcher-item.active .info .role {
+      color: #16a34a;
+    }
+    .profile-switcher-item .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-right: -4px;
+    }
+    .profile-switcher-item.active .check-icon {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+      <header class="header"></header>
+
+      <div class="page-content">
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-6 text-sm">
+          <a href="../customers/companies.html" class="text-gray-500 hover:text-gray-700">الشركات العميلة</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <a href="../customers/company-details.html?id=1" class="text-gray-500 hover:text-gray-700">شركة المياه الوطنية</a>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400"><path d="m15 18-6-6 6-6"/></svg>
+          <span class="text-gray-900">تفاصيل الموظف</span>
+        </div>
+
+        <!-- Company Switcher -->
+        <div class="profile-switcher">
+          <div class="profile-switcher-label">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline-block; vertical-align: middle; margin-left: 6px;">
+              <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+            </svg>
+            تبديل الشركة:
+          </div>
+          <div class="profile-switcher-list">
+            <!-- Company 1: National Water Company - Active -->
+            <div class="profile-switcher-item active" onclick="switchCompany(this, 'company-1')">
+              <div class="avatar" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">م</div>
+              <div class="info">
+                <span class="name">شركة المياه الوطنية</span>
+                <span class="role">NWC</span>
+              </div>
+              <div class="check-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            
+            <!-- Company 2: Aramco -->
+            <div class="profile-switcher-item" onclick="switchCompany(this, 'company-2')">
+              <div class="avatar" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">أ</div>
+              <div class="info">
+                <span class="name">أرامكو السعودية</span>
+                <span class="role">Aramco</span>
+              </div>
+              <div class="check-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+            
+            <!-- Company 3: STC -->
+            <div class="profile-switcher-item" onclick="switchCompany(this, 'company-3')">
+              <div class="avatar" style="background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);">س</div>
+              <div class="info">
+                <span class="name">STC</span>
+                <span class="role">الاتصالات السعودية</span>
+              </div>
+              <div class="check-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee Header -->
+        <div class="employee-header">
+          <div class="employee-header-top">
+            <div class="employee-profile">
+              <div class="employee-avatar" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">أ</div>
+              <div class="employee-info">
+                <h1>أحمد محمد الشهري</h1>
+                <div class="employee-id latin-nums">EMP-001 • ahmed.shahri@nwc.com.sa</div>
+                <div class="flex items-center gap-3 mt-2">
+                  <span class="badge badge-success">نشط</span>
+                  <span class="badge" style="background: #dbeafe; color: #1d4ed8;">تقنية المعلومات</span>
+                  <a href="../customers/company-details.html?id=1" class="employee-company-link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/></svg>
+                    شركة المياه الوطنية
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn btn-outline" onclick="openDrawer('editEmployeeDrawer')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                </svg>
+                تعديل البيانات
+              </button>
+            </div>
+          </div>
+          <div class="employee-stats">
+            <div class="employee-stat">
+              <div class="employee-stat-value latin-nums">2,500</div>
+              <div class="employee-stat-label">رصيد النقاط</div>
+            </div>
+            <div class="employee-stat">
+              <div class="employee-stat-value latin-nums">3</div>
+              <div class="employee-stat-label">أفراد العائلة</div>
+            </div>
+            <div class="employee-stat">
+              <div class="employee-stat-value latin-nums">45</div>
+              <div class="employee-stat-label">عملية</div>
+            </div>
+            <div class="employee-stat">
+              <div class="employee-stat-value latin-nums">15/01/2024</div>
+              <div class="employee-stat-label">تاريخ الانضمام</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Employee Info Section -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3 class="section-card-title">معلومات الموظف</h3>
+            </div>
+            <div class="section-card-body">
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">الاسم الكامل</span>
+                  <span class="info-value">أحمد محمد الشهري</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">رقم الموظف</span>
+                  <span class="info-value latin-nums">EMP-001</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">البريد الإلكتروني</span>
+                  <span class="info-value latin-nums" dir="ltr" style="text-align: right;">ahmed.shahri@nwc.com.sa</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">رقم الجوال</span>
+                  <span class="info-value latin-nums" dir="ltr" style="text-align: right;">+966 50 111 2222</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">القسم</span>
+                  <span class="info-value">تقنية المعلومات</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">تاريخ الانضمام</span>
+                  <span class="info-value latin-nums">15/01/2024</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Family Members Section -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3 class="section-card-title">أفراد العائلة</h3>
+              <button class="btn btn-primary btn-sm" onclick="openModal('addFamilyModal')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                إضافة
+              </button>
+            </div>
+            <div class="section-card-body">
+              <div class="family-member">
+                <div class="family-member-info">
+                  <div class="family-member-avatar" style="background: #fce7f3; color: #be185d;">س</div>
+                  <div>
+                    <div class="font-medium">سارة أحمد</div>
+                    <div class="text-sm text-gray-500">زوجة</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="badge badge-success">نشط</span>
+                  <button class="btn btn-ghost btn-sm" onclick="editFamilyMember(1)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="family-member">
+                <div class="family-member-info">
+                  <div class="family-member-avatar" style="background: #dbeafe; color: #1d4ed8;">م</div>
+                  <div>
+                    <div class="font-medium">محمد أحمد</div>
+                    <div class="text-sm text-gray-500">ابن</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="badge badge-success">نشط</span>
+                  <button class="btn btn-ghost btn-sm" onclick="editFamilyMember(2)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="family-member">
+                <div class="family-member-info">
+                  <div class="family-member-avatar" style="background: #dcfce7; color: #16a34a;">ن</div>
+                  <div>
+                    <div class="font-medium">نورة أحمد</div>
+                    <div class="text-sm text-gray-500">ابنة</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="badge badge-success">نشط</span>
+                  <button class="btn btn-ghost btn-sm" onclick="editFamilyMember(3)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wallet Section -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3 class="section-card-title">المحفظة</h3>
+              <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm" onclick="openModal('withdrawPointsModal')">سحب نقاط</button>
+                <button class="btn btn-primary btn-sm" onclick="openModal('sendPointsModal')">إرسال نقاط</button>
+              </div>
+            </div>
+            <div class="section-card-body">
+              <div class="p-4 rounded-xl mb-4" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); color: white;">
+                <div class="text-sm opacity-80 mb-1">الرصيد الحالي</div>
+                <div class="text-3xl font-bold latin-nums">2,500 نقطة</div>
+              </div>
+              <div class="text-sm font-medium text-gray-700 mb-3">آخر العمليات</div>
+              <table class="table">
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-success">إيداع</span></td>
+                    <td class="latin-nums font-semibold text-green-600">+500</td>
+                    <td class="latin-nums text-gray-500">10/01/2026</td>
+                    <td class="text-gray-500">مكافأة</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-danger">استخدام</span></td>
+                    <td class="latin-nums font-semibold text-red-500">-200</td>
+                    <td class="latin-nums text-gray-500">05/01/2026</td>
+                    <td class="text-gray-500">شراء قسيمة</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-success">إيداع</span></td>
+                    <td class="latin-nums font-semibold text-green-600">+1,000</td>
+                    <td class="latin-nums text-gray-500">01/01/2026</td>
+                    <td class="text-gray-500">رصيد شهري</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Log Section -->
+          <div class="section-card">
+            <div class="section-card-header">
+              <h3 class="section-card-title">سجل النشاط</h3>
+            </div>
+            <div class="section-card-body" style="padding-top: 0;">
+              <div class="activity-item">
+                <div class="activity-icon" style="background: #dcfce7;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium text-sm">استلام نقاط</div>
+                  <div class="text-sm text-gray-500">تم استلام 500 نقطة كمكافأة</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">10/01/2026 - 09:30 ص</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background: #fee2e2;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium text-sm">استخدام نقاط</div>
+                  <div class="text-sm text-gray-500">شراء قسيمة مطعم بقيمة 200 نقطة</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">05/01/2026 - 02:15 م</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background: #dbeafe;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium text-sm">إضافة فرد عائلة</div>
+                  <div class="text-sm text-gray-500">تم إضافة نورة أحمد كابنة</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">20/12/2025 - 11:00 ص</div>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon" style="background: #dcfce7;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="flex-1">
+                  <div class="font-medium text-sm">تفعيل الحساب</div>
+                  <div class="text-sm text-gray-500">تم تفعيل حساب الموظف بنجاح</div>
+                  <div class="text-xs text-gray-400 latin-nums mt-1">15/01/2024 - 10:00 ص</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Send Points Modal -->
+  <div class="modal-overlay" id="sendPointsModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">إرسال نقاط</h3>
+        <button class="modal-close" onclick="closeModal('sendPointsModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="p-4 rounded-xl bg-green-50 mb-4">
+          <div class="text-sm text-gray-600">المستلم</div>
+          <div class="font-semibold">أحمد محمد الشهري</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">عدد النقاط <span class="text-red-500">*</span></label>
+          <input type="number" class="form-input latin-nums" placeholder="أدخل عدد النقاط">
+        </div>
+        <div class="form-group">
+          <label class="form-label">السبب</label>
+          <textarea class="form-textarea" rows="2" placeholder="سبب الإرسال"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('sendPointsModal')">إلغاء</button>
+        <button class="btn btn-primary" onclick="closeModal('sendPointsModal'); showToast('تم إرسال النقاط بنجاح', 'success')">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw Points Modal -->
+  <div class="modal-overlay" id="withdrawPointsModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">سحب نقاط</h3>
+        <button class="modal-close" onclick="closeModal('withdrawPointsModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="p-4 rounded-xl bg-orange-50 mb-4">
+          <div class="text-sm text-gray-600">الرصيد الحالي</div>
+          <div class="text-xl font-bold text-orange-600 latin-nums">2,500 نقطة</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">عدد النقاط <span class="text-red-500">*</span></label>
+          <input type="number" class="form-input latin-nums" placeholder="أدخل عدد النقاط">
+        </div>
+        <div class="form-group">
+          <label class="form-label">السبب <span class="text-red-500">*</span></label>
+          <select class="form-select">
+            <option value="">اختر السبب</option>
+            <option>انتهاء صلاحية</option>
+            <option>مخالفة</option>
+            <option>تعديل رصيد</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('withdrawPointsModal')">إلغاء</button>
+        <button class="btn btn-danger" onclick="closeModal('withdrawPointsModal'); showToast('تم سحب النقاط', 'warning')">سحب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Family Member Modal -->
+  <div class="modal-overlay" id="addFamilyModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">إضافة فرد عائلة</h3>
+        <button class="modal-close" onclick="closeModal('addFamilyModal')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">الاسم <span class="text-red-500">*</span></label>
+          <input type="text" class="form-input" placeholder="اسم فرد العائلة">
+        </div>
+        <div class="form-group">
+          <label class="form-label">صلة القرابة <span class="text-red-500">*</span></label>
+          <select class="form-select">
+            <option value="">اختر صلة القرابة</option>
+            <option>زوج/زوجة</option>
+            <option>ابن</option>
+            <option>ابنة</option>
+            <option>والد</option>
+            <option>والدة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال</label>
+          <input type="tel" class="form-input latin-nums" placeholder="+966 5X XXX XXXX" dir="ltr">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('addFamilyModal')">إلغاء</button>
+        <button class="btn btn-primary" onclick="closeModal('addFamilyModal'); showToast('تم إضافة فرد العائلة بنجاح', 'success')">إضافة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Employee Drawer -->
+  <div class="drawer-overlay" id="editEmployeeDrawer">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2 class="drawer-title">تعديل بيانات الموظف</h2>
+        <button class="drawer-close" onclick="closeDrawer('editEmployeeDrawer')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل <span class="text-red-500">*</span></label>
+          <input type="text" class="form-input" value="أحمد محمد الشهري">
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني</label>
+          <input type="email" class="form-input" value="ahmed.shahri@nwc.com.sa" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال</label>
+          <input type="tel" class="form-input" value="+966 50 111 2222" dir="ltr">
+        </div>
+        <div class="form-group">
+          <label class="form-label">القسم</label>
+          <select class="form-select">
+            <option selected>تقنية المعلومات</option>
+            <option>المالية</option>
+            <option>الموارد البشرية</option>
+            <option>العمليات والصيانة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الحالة</label>
+          <select class="form-select">
+            <option selected>نشط</option>
+            <option>غير نشط</option>
+          </select>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <button class="btn btn-outline w-full" onclick="closeDrawer('editEmployeeDrawer')">إلغاء</button>
+        <button class="btn btn-primary w-full" onclick="closeDrawer('editEmployeeDrawer'); showToast('تم حفظ التغييرات', 'success')">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../public/js/shared.js"></script>
+  <script>
+    // Modal functions
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Drawer functions
+    function openDrawer(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Edit family member
+    function editFamilyMember(id) {
+      openModal('addFamilyModal');
+      document.querySelector('#addFamilyModal .modal-title').textContent = 'تعديل بيانات فرد العائلة';
+    }
+
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;bottom:24px;left:24px;padding:16px 24px;background:#1f2937;color:white;border-radius:12px;z-index:1000;display:flex;align-items:center;gap:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:translateY(100px);opacity:0;transition:all 0.3s;';
+      if (type === 'success') toast.style.background = '#22c55e';
+      if (type === 'error') toast.style.background = '#ef4444';
+      if (type === 'warning') toast.style.background = '#f59e0b';
+      toast.innerHTML = `<span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; }, 10);
+      setTimeout(() => {
+        toast.style.transform = 'translateY(100px)';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Close on overlay click
+    document.querySelectorAll('.modal-overlay, .drawer-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+
+    // ESC key to close modals/drawers
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open, .drawer-overlay.open').forEach(overlay => {
+          overlay.classList.remove('open');
+        });
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Company data for switching
+    const companiesData = {
+      'company-1': {
+        companyName: 'شركة المياه الوطنية',
+        companyCode: 'NWC',
+        employeeId: 'EMP-001',
+        email: 'ahmed.shahri@nwc.com.sa',
+        phone: '+966 50 111 2222',
+        department: 'تقنية المعلومات',
+        points: '2,500',
+        operations: '45',
+        familyCount: '3',
+        joinDate: '15/01/2024',
+        companyColor: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
+      },
+      'company-2': {
+        companyName: 'أرامكو السعودية',
+        companyCode: 'Aramco',
+        employeeId: 'EMP-A-0042',
+        email: 'ahmed.shahri@aramco.com',
+        phone: '+966 50 111 2222',
+        department: 'الشؤون الإدارية',
+        points: '8,750',
+        operations: '128',
+        familyCount: '3',
+        joinDate: '01/03/2023',
+        companyColor: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'
+      },
+      'company-3': {
+        companyName: 'STC',
+        companyCode: 'الاتصالات السعودية',
+        employeeId: 'STC-7891',
+        email: 'ahmed.shahri@stc.com.sa',
+        phone: '+966 50 111 2222',
+        department: 'خدمة العملاء',
+        points: '1,200',
+        operations: '22',
+        familyCount: '2',
+        joinDate: '10/06/2024',
+        companyColor: 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)'
+      }
+    };
+
+    // Switch company function
+    function switchCompany(element, companyId) {
+      // Update active state in switcher
+      document.querySelectorAll('.profile-switcher-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      element.classList.add('active');
+
+      // Get company data
+      const company = companiesData[companyId];
+      if (!company) return;
+
+      // Update employee ID display
+      document.querySelector('.employee-id').innerHTML = `<span class="latin-nums">${company.employeeId}</span> • <span class="latin-nums">${company.email}</span>`;
+
+      // Update stats
+      const stats = document.querySelectorAll('.employee-stat');
+      stats[0].querySelector('.employee-stat-value').textContent = company.points;
+      stats[1].querySelector('.employee-stat-value').textContent = company.familyCount;
+      stats[2].querySelector('.employee-stat-value').textContent = company.operations;
+      stats[3].querySelector('.employee-stat-value').textContent = company.joinDate;
+
+      // Update info section
+      const infoValues = document.querySelectorAll('.info-value');
+      infoValues[1].textContent = company.employeeId;
+      infoValues[2].textContent = company.email;
+      infoValues[4].textContent = company.department;
+      infoValues[5].textContent = company.joinDate;
+
+      // Update department badge
+      const deptBadge = document.querySelector('.employee-info .badge:nth-child(2)');
+      deptBadge.textContent = company.department;
+
+      // Update company link
+      const companyLink = document.querySelector('.employee-company-link');
+      companyLink.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/></svg>
+        ${company.companyName}
+      `;
+
+      // Show toast notification
+      showToast(`تم التبديل إلى: ${company.companyName}`, 'success');
+    }
+  </script>
+</body>
+</html>
+

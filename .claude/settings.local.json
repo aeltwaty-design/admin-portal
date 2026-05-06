@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(explorer.exe \"D:\\\\AI\\\\Clients portal eraky\\\\static-html\")",
+      "PowerShell(Start-Process explorer.exe -ArgumentList \"D:\\\\AI\\\\Clients portal eraky\\\\static-html\")",
+      "mcp__Claude_Preview__preview_start",
+      "WebFetch(domain:lucide.dev)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:unpkg.com)",
+      "mcp__Figma__get_screenshot",
+      "mcp__Figma__get_design_context"
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+# Abdelrahman Admin Portal Design Taste
+
+## Canonical Figma reference
+The source of truth for visual taste is this Figma file and page:
+- File: `Admin-Portal--Review`
+- Canonical node/page to inspect first: `https://www.figma.com/design/YlKjGcy13K2IgQyQEm16nJ/Admin-Portal--Review-?node-id=1775-361`
+
+Before creating or editing any screen in Figma, always inspect this canonical reference first and summarize:
+- page structure
+- spacing rhythm
+- visual density
+- typography hierarchy
+- card/table/form styling
+- border radius patterns
+- shadow usage
+- action placement
+- filter/search patterns
+- empty-state style
+- Arabic-first layout behavior if visible
+
+## Core design principles
+- Match Abdelrahman’s existing admin portal taste, not generic AI UI
+- Calm, premium, highly structured enterprise feel
+- Strong hierarchy, clean spacing, low visual noise
+- Functional and credible, never “dribbblified”
+- Prefer consistency over novelty
+- Favor clarity and operational efficiency over decoration
+
+## Composition rules
+- Reuse existing page patterns from the reference file whenever possible
+- Prefer existing layout structures before inventing a new one
+- Keep action placement aligned with the reference screens
+- Use the same density level as the closest matching reference screen
+- Respect the same spacing rhythm used in the reference designs
+- Do not add decorative sections, gradients, oversized icons, or trendy empty visuals unless already present in the reference page
+
+## Design system rules
+- Search for existing components first
+- Reuse published components, variants, styles, and variables
+- Do not hardcode colors, spacing, radius, shadows, or text styles if tokens/styles exist
+- Prefer auto layout everywhere possible
+- Avoid raw primitives if a reusable component already exists
+
+## Quality guardrails
+- No generic AI cards
+- No random badge/chip styling
+- No inconsistent action bar placement
+- No mixed spacing systems within the same screen
+- No visual motifs that are absent from the canonical reference
+- No excessive borders or shadows
+- No playful consumer-style layout for enterprise admin screens
+
+## Required workflow
+For every new screen:
+1. Inspect the canonical Figma reference page first
+2. Identify the 2–3 closest existing screens
+3. Explain which patterns will be reused
+4. Build only one screen or one section at a time
+5. Self-critique the output against the reference page
+6. Fix any mismatch in taste before continuing
+
+## Output goal
+The result should feel like it was designed by the same designer who created the reference page, using the same taste, hierarchy, spacing logic, and enterprise visual language.
